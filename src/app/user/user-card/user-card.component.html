@@ -1,0 +1,20 @@
+<div class="profile-card">
+  <div class="photo-wrap">
+    <img [src]="user.avatar || defaultAvatar" alt="avatar">
+    <div class="photo-overlay">
+      <h3>{{ user.fullName || user.username }}<span class="age" *ngIf="age !== null">, {{ age }}</span></h3>
+      <div *ngIf="user.address" class="meta">
+        <span class="material-icons-round">place</span>{{ user.address }}
+      </div>
+    </div>
+  </div>
+  <div class="profile-info" *ngIf="user.bio || gender || education || smoke || drink">
+    <p *ngIf="user.bio" class="bio">{{ user.bio }}</p>
+    <div class="chips">
+      <span *ngIf="gender" class="chip"><span class="material-icons-round">wc</span>{{ gender }}</span>
+      <span *ngIf="education" class="chip"><span class="material-icons-round">school</span>{{ education }}</span>
+      <span *ngIf="smoke" class="chip"><span class="material-icons-round">smoking_rooms</span>Hút thuốc: {{ smoke }}</span>
+      <span *ngIf="drink" class="chip"><span class="material-icons-round">local_bar</span>Rượu bia: {{ drink }}</span>
+    </div>
+  </div>
+</div>

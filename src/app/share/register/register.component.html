@@ -1,1 +1,35 @@
-<p>register works!</p>
+<form (ngSubmit)="register()">
+  <div class="form-row">
+    <div class="form-group col-6">
+      <label>Tên đăng nhập</label>
+      <input class="form-control" name="username" [(ngModel)]="user.username" autocomplete="username">
+    </div>
+    <div class="form-group col-6">
+      <label>Họ tên</label>
+      <input class="form-control" name="fullName" [(ngModel)]="user.fullName">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group col-6">
+      <label>Giới tính</label>
+      <select class="form-control" name="gender" [(ngModel)]="user.gender">
+        <option *ngFor="let g of genders" [value]="g.value">{{ g.label }}</option>
+      </select>
+    </div>
+    <div class="form-group col-6">
+      <label>Ngày sinh</label>
+      <input class="form-control" type="date" name="dateOfBird" [(ngModel)]="user.dateOfBird">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Mật khẩu</label>
+    <input class="form-control" type="password" name="password" [(ngModel)]="user.password" autocomplete="new-password">
+  </div>
+  <div class="form-group">
+    <label>Nhập lại mật khẩu</label>
+    <input class="form-control" type="password" name="confirmPassword" [(ngModel)]="user.confirmPassword" autocomplete="new-password">
+  </div>
+  <button class="btn btn-pink btn-block mt-4" type="submit" [disabled]="loading">
+    {{ loading ? 'Đang tạo tài khoản...' : 'Tạo tài khoản' }}
+  </button>
+</form>

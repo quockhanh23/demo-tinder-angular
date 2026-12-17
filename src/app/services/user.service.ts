@@ -1,23 +1,60 @@
 import {Injectable} from '@angular/core';
 import {HttpClient} from "@angular/common/http";
-import {User} from "../models/user";
 import {Observable} from "rxjs";
+import {User} from "../models/user";
+import {PageImpl} from "../models/page-impl";
+import {LocationResponse} from "../models/location";
+import {environment} from "../../environments/environment";
 
-const API_URL = "http://localhost:8080/api/users"
+const API_URL = environment.apiUrl;
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
 
-  constructor(private httpClient: HttpClient) {
+  constructor(private http: HttpClient) {
   }
 
-  login(user: { password: any; username: any }): Observable<User> {
-    return this.httpClient.post<User>(API_URL + '/login', user)
+  login(username: string, password: string): Observable<User> {
+    return this.http.post<User>(`${API_URL}/users/login`, {username, password});
   }
 
-  register(user: User): Observable<User> {
-    return this.httpClient.post<User>(API_URL + '/register', user)
+  register(user: User): Observable<void> {
+    return this.http.post<void>(`${API_URL}/users/register`, user);
+  }
+
+  isAdmin(idUser: number): Observable<{ admin: boolean }> {
+    return this.http.get<{ admin: boolean }>(`${API_URL}/users/isAdmin`, {params: {idUser}});
+  }
+
+  getDetail(idUser: number): Observable<User> {
+    return this.http.get<User>(`${API_URL}/users/getDetailUser`, {params: {idUser}});
+  }
+
+  update(idUser: number, user: User): Observable<User> {
+    return this.http.put<User>(`${API_URL}/users/updateUser`, user, {params: {idUser}});
+  }
+
+  changePassword(body: { idUser: number, oldPassword: string, newPassword: string, confirmPassword: string }): Observable<User> {
+    return this.http.put<User>(`${API_URL}/users/changePassword`, body);
+  }
+
+  // Danh sách gợi ý để quẹt
+  discover(idUser: number, page: number, size: number): Observable<PageImpl<User>> {
+    return this.http.get<PageImpl<User>>(`${API_URL}/users/getAllUserByCondition`, {params: {idUser, page, size}});
+  }
+
+  // ===== Địa chỉ (tỉnh / huyện / xã)
+  provinces(): Observable<LocationResponse> {
+    return this.http.get<LocationResponse>(`${API_URL}/address/getAllProvince`);
+  }
+
+  districts(idProvince: string): Observable<LocationResponse> {
+    return this.http.get<LocationResponse>(`${API_URL}/address/getAllDistrict`, {params: {idProvince}});
+  }
+
+  wards(districtId: string): Observable<LocationResponse> {
+    return this.http.get<LocationResponse>(`${API_URL}/address/getAllWard`, {params: {districtId}});
   }
 }

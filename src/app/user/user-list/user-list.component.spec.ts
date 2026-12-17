@@ -1,6 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { UserListComponent } from './user-list.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {RouterTestingModule} from '@angular/router/testing';
+import {HttpClientTestingModule} from "@angular/common/http/testing";
+import {FormsModule} from "@angular/forms";
+import {ToastrModule} from "ngx-toastr";
+import {UserListComponent} from './user-list.component';
 
 describe('UserListComponent', () => {
   let component: UserListComponent;
@@ -8,9 +11,9 @@ describe('UserListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UserListComponent ]
-    })
-    .compileComponents();
+      imports: [RouterTestingModule, HttpClientTestingModule, FormsModule, ToastrModule.forRoot()],
+      declarations: [UserListComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {

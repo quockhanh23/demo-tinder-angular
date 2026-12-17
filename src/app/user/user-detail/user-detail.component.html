@@ -1,1 +1,35 @@
-<p>user-detail works!</p>
+<div class="page" *ngIf="user">
+  <a class="back-link mb-3" (click)="back()"><span class="material-icons-round">arrow_back</span>Quay lại</a>
+
+  <div class="row">
+    <div class="col-md-5 mb-4">
+      <app-user-card [user]="user"></app-user-card>
+      <ng-container *ngIf="!isMe">
+        <div class="swipe-actions">
+          <button class="btn-round small heart" title="Thả tim" (click)="dropHeart()">
+            <span class="material-icons-round">star</span>
+          </button>
+          <button class="btn-round like" title="Thích" (click)="like()">
+            <span class="material-icons-round">favorite</span>
+          </button>
+        </div>
+        <div class="sub-actions">
+          <button class="link-btn" (click)="report()"><span class="material-icons-round">flag</span>Báo cáo</button>
+          <button class="link-btn" (click)="block()"><span class="material-icons-round">block</span>Chặn</button>
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="col-md-7">
+      <div class="card-box">
+        <h5><span class="material-icons-round">photo_library</span>Album ảnh</h5>
+        <div *ngIf="images.length === 0" class="text-muted">Chưa có ảnh nào.</div>
+        <div class="album">
+          <a *ngFor="let img of images" [href]="img.imageUrl" target="_blank">
+            <img [src]="img.imageUrl" alt="photo">
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

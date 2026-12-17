@@ -17,6 +17,12 @@ import {UserDetailComponent} from "./user/user-detail/user-detail.component";
 import {ChatComponent} from './chat/chat/chat.component';
 import {HttpClientModule} from "@angular/common/http";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {UserCardComponent} from "./user/user-card/user-card.component";
+import {ProfileComponent} from "./user/profile/profile.component";
+import {SettingComponent} from "./user/setting/setting.component";
+import {MatchesComponent} from "./user/matches/matches.component";
+import {BlockedComponent} from "./user/blocked/blocked.component";
+import {AdminComponent} from "./admin/admin.component";
 
 @NgModule({
   declarations: [
@@ -30,6 +36,12 @@ import {FormsModule, ReactiveFormsModule} from "@angular/forms";
     UserDetailComponent,
     UserListComponent,
     ChatComponent,
+    UserCardComponent,
+    ProfileComponent,
+    SettingComponent,
+    MatchesComponent,
+    BlockedComponent,
+    AdminComponent,
   ],
   imports: [
     BrowserModule,
@@ -39,7 +51,7 @@ import {FormsModule, ReactiveFormsModule} from "@angular/forms";
     FormsModule,
     BrowserAnimationsModule,
     MaterialModule,
-    ToastrModule.forRoot(),
+    ToastrModule.forRoot({positionClass: 'toast-top-right', preventDuplicates: true}),
     NgbModule
   ],
   providers: [],

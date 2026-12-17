@@ -1,1 +1,21 @@
-<p>header works!</p>
+<nav class="app-nav">
+  <a class="brand" routerLink="/userList">
+    <span class="material-icons-round">local_fire_department</span>
+    <span class="brand-text">Tin-Tinder</span>
+  </a>
+  <div class="links">
+    <a *ngFor="let l of links" [routerLink]="l.path" [title]="l.label" routerLinkActive="active">
+      <span class="material-icons-round">{{ l.icon }}</span><span class="label">{{ l.label }}</span>
+    </a>
+    <a *ngIf="auth.isAdmin" routerLink="/admin" routerLinkActive="active">
+      <span class="material-icons-round">admin_panel_settings</span><span class="label">Quản trị</span>
+    </a>
+  </div>
+  <div class="user">
+    <img [src]="auth.user?.avatar || defaultAvatar" class="avatar-sm" alt="avatar">
+    <span>{{ auth.user?.fullName || auth.user?.username }}</span>
+    <button class="icon-btn" title="Đăng xuất" (click)="logout()">
+      <span class="material-icons-round">logout</span>
+    </button>
+  </div>
+</nav>

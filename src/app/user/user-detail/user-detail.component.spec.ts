@@ -1,6 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { UserDetailComponent } from './user-detail.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {RouterTestingModule} from '@angular/router/testing';
+import {HttpClientTestingModule} from "@angular/common/http/testing";
+import {FormsModule} from "@angular/forms";
+import {ToastrModule} from "ngx-toastr";
+import {UserDetailComponent} from './user-detail.component';
 
 describe('UserDetailComponent', () => {
   let component: UserDetailComponent;
@@ -8,9 +11,9 @@ describe('UserDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UserDetailComponent ]
-    })
-    .compileComponents();
+      imports: [RouterTestingModule, HttpClientTestingModule, FormsModule, ToastrModule.forRoot()],
+      declarations: [UserDetailComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {

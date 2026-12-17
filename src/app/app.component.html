@@ -1,4 +1,3 @@
-
-
-<app-chat></app-chat>
-<app-footer></app-footer>
+<app-header *ngIf="auth.isLoggedIn()"></app-header>
+<router-outlet></router-outlet>
+<app-footer *ngIf="auth.isLoggedIn()"></app-footer>
