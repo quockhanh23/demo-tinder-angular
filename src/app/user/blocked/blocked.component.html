@@ -1,0 +1,23 @@
+<div class="page">
+  <div class="page-head">
+    <h3 class="page-title">Đã chặn</h3>
+    <p class="page-sub">Những người này không thấy bạn và không nhắn tin được cho bạn.</p>
+  </div>
+  <div *ngIf="users.length === 0" class="empty-box">
+    <span class="material-icons-round">verified_user</span>
+    Bạn chưa chặn ai.
+  </div>
+  <div class="user-grid">
+    <div *ngFor="let u of users" class="user-tile dim">
+      <div class="tile-photo">
+        <img [src]="u.avatar || defaultAvatar" alt="avatar">
+        <div class="name">{{ u.fullName || u.username }}</div>
+      </div>
+      <div class="tile-actions">
+        <button class="btn btn-sm btn-ghost" (click)="unblock(u)">
+          <span class="material-icons-round">lock_open</span>Bỏ chặn
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,87 @@
+<div class="page">
+  <div class="page-head d-flex align-items-end flex-wrap">
+    <div class="mr-auto">
+      <h3 class="page-title">Quản trị</h3>
+      <p class="page-sub">Quản lý tài khoản và xử lý báo cáo vi phạm.</p>
+    </div>
+    <div class="tabs mb-0 mt-2">
+      <button [class.active]="tab === 'users'" (click)="tab = 'users'">Người dùng</button>
+      <button [class.active]="tab === 'reports'" (click)="tab = 'reports'">Báo cáo vi phạm</button>
+    </div>
+  </div>
+
+  <!-- ===== Người dùng -->
+  <div *ngIf="tab === 'users'" class="card-box">
+    <form class="form-inline-row mb-3" (ngSubmit)="loadUsers(0)">
+      <input class="form-control" placeholder="Tìm theo username / họ tên" name="searchText" [(ngModel)]="searchText">
+      <button class="btn btn-pink" type="submit"><span class="material-icons-round">search</span>Tìm</button>
+    </form>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+        <tr><th>Người dùng</th><th>Ngày tạo</th><th style="width: 170px">Trạng thái</th></tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let u of users">
+          <td>
+            <div class="d-flex align-items-center">
+              <img [src]="u.avatar || defaultAvatar" class="avatar-sm mr-2" alt="avatar">
+              <div>
+                <div class="font-weight-bold">{{ u.fullName || u.username }}</div>
+                <div class="small text-muted">#{{ u.id }} · @{{ u.username }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ u.createdAt | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <select class="form-control form-control-sm" [ngModel]="u.status" [disabled]="u.id === myId" (ngModelChange)="changeStatus(u, $event)">
+              <option *ngFor="let s of userStatuses" [value]="s.value">{{ s.label }}</option>
+            </select>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button class="icon-btn" [disabled]="userPage === 0" (click)="loadUsers(userPage - 1)"><span class="material-icons-round">chevron_left</span></button>
+      Trang {{ userPage + 1 }} / {{ userTotalPages || 1 }}
+      <button class="icon-btn" [disabled]="userPage + 1 >= userTotalPages" (click)="loadUsers(userPage + 1)"><span class="material-icons-round">chevron_right</span></button>
+    </div>
+  </div>
+
+  <!-- ===== Báo cáo -->
+  <div *ngIf="tab === 'reports'" class="card-box">
+    <select class="form-control mb-3 w-auto" [(ngModel)]="reportStatus" (ngModelChange)="loadReports(0)">
+      <option value="">Tất cả trạng thái</option>
+      <option *ngFor="let s of reportStatuses" [value]="s.value">{{ s.label }}</option>
+    </select>
+    <div *ngIf="reports.length === 0" class="text-muted text-center py-4">Không có báo cáo nào.</div>
+    <div class="table-responsive" *ngIf="reports.length > 0">
+      <table class="table">
+        <thead>
+        <tr><th>Ngày</th><th>Người báo cáo</th><th>Bị báo cáo</th><th>Lý do</th><th>Trạng thái</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let r of reports">
+          <td class="text-nowrap">{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>@{{ r.reportUsername }}</td>
+          <td class="font-weight-bold">@{{ r.reportedUsername }}</td>
+          <td>{{ r.reason }}</td>
+          <td><span class="status status-{{ r.status }}">{{ statusLabel(r.status) }}</span></td>
+          <td class="text-nowrap text-right">
+            <ng-container *ngIf="r.status === 'PENDING'">
+              <button class="btn btn-sm btn-danger" (click)="handle(r, true)"><span class="material-icons-round">gavel</span>Khoá</button>
+              <button class="btn btn-sm btn-ghost ml-1" (click)="handle(r, false)">Bỏ qua</button>
+            </ng-container>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pager" *ngIf="reportTotalPages > 1">
+      <button class="icon-btn" [disabled]="reportPage === 0" (click)="loadReports(reportPage - 1)"><span class="material-icons-round">chevron_left</span></button>
+      Trang {{ reportPage + 1 }} / {{ reportTotalPages }}
+      <button class="icon-btn" [disabled]="reportPage + 1 >= reportTotalPages" (click)="loadReports(reportPage + 1)"><span class="material-icons-round">chevron_right</span></button>
+    </div>
+  </div>
+</div>

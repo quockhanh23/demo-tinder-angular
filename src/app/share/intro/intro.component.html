@@ -1,82 +1,31 @@
-<div class="wrap1">
+<div class="intro">
   <div class="container">
-    <div class="logo">
-      <h1 style="margin-left: 15px">Tin-Tinder</h1>
-    </div>
-    <div class="menu">
-      <ul class="sf-menu" id="example">
-        <li (click)="isLogin()"><a>Đăng nhập</a></li>
-        <li (click)="isRegister()"><a>Đăng ký</a></li>
-      </ul>
-    </div>
-    <div class="clearing"></div>
-  </div>
-  <div class="clearing"></div>
-</div>
-<div class="container">
-  <div class="row">
-    <div class="col-8">
-      <div class="wrap2">
-        <div class="container">
-          <div class="banner">
-            <img style="width: 100%" src="assets/images/banner-img.jpg" alt="banner"/>
-          </div>
+    <div class="row align-items-center">
+      <!-- Giới thiệu -->
+      <div class="col-md-7">
+        <div class="intro-brand">
+          <span class="material-icons-round">local_fire_department</span> Tin-Tinder
         </div>
-        <div class="clearing"></div>
+        <h1>Gặp gỡ người<br>phù hợp với bạn</h1>
+        <p class="lead">Quẹt, thích và trò chuyện với những người cùng sở thích ngay gần bạn.</p>
+        <ul class="features">
+          <li><span class="material-icons-round">favorite</span> Cả hai cùng thích là match ngay</li>
+          <li><span class="material-icons-round">chat_bubble</span> Nhắn tin realtime, biết khi nào đối phương đã xem</li>
+          <li><span class="material-icons-round">tune</span> Lọc theo tuổi, giới tính, khu vực, lối sống</li>
+        </ul>
       </div>
-    </div>
-    <div class="col-4">
-      <div *ngIf="checkLogin && !checkRegister">
 
+      <!-- Đăng nhập / đăng ký -->
+      <div class="col-md-5">
+        <div class="auth-card">
+          <div class="tabs">
+            <button [class.active]="checkLogin" (click)="isLogin()">Đăng nhập</button>
+            <button [class.active]="checkRegister" (click)="isRegister()">Đăng ký</button>
+          </div>
+          <app-login *ngIf="checkLogin"></app-login>
+          <app-register *ngIf="checkRegister" (registered)="isLogin()"></app-register>
+        </div>
       </div>
-      <div *ngIf="!checkLogin && checkRegister">
-
-      </div>
-    </div>
-    <div class="wrap3">
-      <div class="container">
-        <div class="box mar-right40">
-          <div class="title">
-            <h1>Mang lại niềm vui</h1>
-            <h2>Trò chuyện với người lạ</h2>
-          </div>
-        </div>
-        <div class="box">
-          <div class="title">
-            <h1>Những người quan tâm bạn</h1>
-            <h2>Xích lại gần nhau hơn</h2>
-          </div>
-        </div>
-        <div class="clearing"></div>
-      </div>
-    </div>
-    <!---wrap3--->
-    <div class="wrap1" style="margin-bottom: 20px">
-      <div class="container">
-        <div class="title">
-          <h1>Chat ngay</h1>
-        </div>
-        <div class="service mar-right40"><img src="assets/images/image1.jpg" alt="image"/>
-          <div class="shadows"></div>
-          <div class="title">
-            <h2>Nam faucibus adipis</h2>
-          </div>
-        </div>
-        <div class="service mar-right40"><img src="assets/images/image2.jpg" alt="image"/>
-          <div class="shadows"></div>
-          <div class="title">
-            <h2>Imperdiet risus luctu</h2>
-          </div>
-        </div>
-        <div class="service"><img src="assets/images/image3.jpg" alt="image"/>
-          <div class="shadows"></div>
-          <div class="title">
-            <h2>Eleifend eunisl auctor</h2>
-          </div>
-        </div>
-        <div class="clearing"></div>
-      </div>
-      <div class="clearing"></div>
     </div>
   </div>
 </div>

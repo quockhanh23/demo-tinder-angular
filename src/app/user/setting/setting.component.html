@@ -1,0 +1,61 @@
+<div class="page narrow">
+  <div class="page-head">
+    <h3 class="page-title">Cài đặt tìm kiếm</h3>
+    <p class="page-sub">Trang Khám phá chỉ hiện những người khớp với tiêu chí dưới đây.</p>
+  </div>
+
+  <form class="card-box" (ngSubmit)="save()">
+    <h5><span class="material-icons-round">cake</span>Độ tuổi</h5>
+    <div class="form-row">
+      <div class="form-group col-6">
+        <label>Từ</label>
+        <input class="form-control" type="number" min="0" name="startAge" [(ngModel)]="setting.startAge">
+      </div>
+      <div class="form-group col-6">
+        <label>Đến <span class="font-weight-normal">(0 = không giới hạn)</span></label>
+        <input class="form-control" type="number" min="0" name="endAge" [(ngModel)]="setting.endAge">
+      </div>
+    </div>
+
+    <h5 class="mt-3"><span class="material-icons-round">wc</span>Muốn tìm</h5>
+    <div class="tabs">
+      <button type="button" [class.active]="setting.gender === ''" (click)="setting.gender = ''">Tất cả</button>
+      <button type="button" *ngFor="let g of genders" [class.active]="setting.gender === g.value"
+              (click)="setting.gender = g.value">{{ g.label }}</button>
+    </div>
+
+    <div class="custom-control custom-switch mb-4">
+      <input class="custom-control-input" type="checkbox" id="sameProvince" name="sameProvince" [(ngModel)]="setting.sameProvince">
+      <label class="custom-control-label" for="sameProvince">Chỉ tìm người cùng tỉnh/thành với tôi</label>
+    </div>
+
+    <h5><span class="material-icons-round">self_improvement</span>Lối sống</h5>
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label>Học vấn</label>
+        <select class="form-control" name="educationLevel" [(ngModel)]="setting.educationLevel">
+          <option value="">Tất cả</option>
+          <option *ngFor="let e of educations" [value]="e.value">{{ e.label }}</option>
+        </select>
+      </div>
+      <div class="form-group col-md-4">
+        <label>Hút thuốc</label>
+        <select class="form-control" name="smoke" [(ngModel)]="setting.smoke">
+          <option value="">Tất cả</option>
+          <option *ngFor="let h of habits" [value]="h.value">{{ h.label }}</option>
+        </select>
+      </div>
+      <div class="form-group col-md-4">
+        <label>Rượu bia</label>
+        <select class="form-control" name="drinkAlcohol" [(ngModel)]="setting.drinkAlcohol">
+          <option value="">Tất cả</option>
+          <option *ngFor="let h of habits" [value]="h.value">{{ h.label }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="text-right mt-2">
+      <button class="btn btn-pink" type="submit"><span class="material-icons-round">check</span>Lưu cài đặt</button>
+    </div>
+  </form>
+</div>

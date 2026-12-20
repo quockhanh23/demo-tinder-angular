@@ -1,0 +1,61 @@
+// Các danh sách lựa chọn dùng chung (value gửi lên backend, label hiển thị)
+export interface Option {
+  value: string;
+  label: string;
+}
+
+export const GENDERS: Option[] = [
+  {value: 'MALE', label: 'Nam'},
+  {value: 'FEMALE', label: 'Nữ'},
+  {value: 'OTHER', label: 'Khác'},
+];
+
+export const EDUCATIONS: Option[] = [
+  {value: 'HIGH_SCHOOL', label: 'THPT'},
+  {value: 'COLLEGE', label: 'Cao đẳng'},
+  {value: 'UNIVERSITY', label: 'Đại học'},
+  {value: 'POSTGRADUATE', label: 'Sau đại học'},
+];
+
+export const HABITS: Option[] = [
+  {value: 'NO', label: 'Không'},
+  {value: 'SOMETIMES', label: 'Thỉnh thoảng'},
+  {value: 'YES', label: 'Thường xuyên'},
+];
+
+export const USER_STATUSES: Option[] = [
+  {value: 'ACTIVE', label: 'Hoạt động'},
+  {value: 'INACTIVE', label: 'Tạm ẩn'},
+  {value: 'BANED', label: 'Bị khoá'},
+  {value: 'DELETED', label: 'Đã xoá'},
+];
+
+export const REPORT_STATUSES: Option[] = [
+  {value: 'PENDING', label: 'Chờ xử lý'},
+  {value: 'RESOLVED', label: 'Đã khoá'},
+  {value: 'REJECTED', label: 'Bỏ qua'},
+];
+
+export const DEFAULT_AVATAR = 'assets/images/avatar.svg';
+
+// Lấy label từ value
+export function label(options: Option[], value?: string): string {
+  return options.find(o => o.value === value)?.label || '';
+}
+
+// Tính tuổi từ ngày sinh
+export function age(dateOfBird?: string): number | null {
+  if (!dateOfBird) return null;
+  const dob = new Date(dateOfBird);
+  const today = new Date();
+  let years = today.getFullYear() - dob.getFullYear();
+  const notYetBirthday = today.getMonth() < dob.getMonth()
+    || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate());
+  if (notYetBirthday) years--;
+  return years;
+}
+
+// Lấy câu thông báo lỗi từ response của backend
+export function errorMsg(err: any): string {
+  return err?.error?.message || 'Có lỗi xảy ra, vui lòng thử lại';
+}

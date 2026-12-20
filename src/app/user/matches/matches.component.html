@@ -1,0 +1,47 @@
+<div class="page">
+  <div class="page-head">
+    <h3 class="page-title">Match của bạn</h3>
+    <p class="page-sub">Những người bạn và họ cùng thích nhau.</p>
+  </div>
+
+  <div *ngIf="matches.length === 0" class="empty-box">
+    <span class="material-icons-round">favorite_border</span>
+    Chưa có match nào. Hãy qua <a routerLink="/userList">Khám phá</a> để quẹt nhé!
+  </div>
+  <div class="user-grid">
+    <div *ngFor="let u of matches" class="user-tile">
+      <div class="tile-photo" [routerLink]="['/userDetail', u.id]">
+        <img [src]="u.avatar || defaultAvatar" alt="avatar">
+        <div class="name">{{ u.fullName || u.username }}</div>
+      </div>
+      <div class="tile-actions">
+        <button class="btn btn-sm btn-pink" [routerLink]="['/chat', u.id]">
+          <span class="material-icons-round">chat_bubble</span>Nhắn tin
+        </button>
+        <button class="btn btn-sm btn-ghost" title="Bỏ match" (click)="unmatch(u)">
+          <span class="material-icons-round">heart_broken</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="section-title">
+    <span class="material-icons-round" style="color: #3aa8ff">star</span>Đã thả tim cho bạn
+    <span class="count">{{ hearts.length }}</span>
+  </h4>
+  <div *ngIf="hearts.length === 0" class="text-muted">Chưa có ai thả tim cho bạn.</div>
+  <div class="user-grid">
+    <div *ngFor="let u of hearts" class="user-tile">
+      <div class="tile-photo" [routerLink]="['/userDetail', u.id]">
+        <img [src]="u.avatar || defaultAvatar" alt="avatar">
+        <div class="name">{{ u.fullName || u.username }}</div>
+      </div>
+      <div class="tile-actions">
+        <button *ngIf="!isMatched(u)" class="btn btn-sm btn-soft" (click)="like(u)">
+          <span class="material-icons-round">favorite</span>Thích lại
+        </button>
+        <span *ngIf="isMatched(u)" class="tag-ok"><span class="material-icons-round">check_circle</span>Đã match</span>
+      </div>
+    </div>
+  </div>
+</div>
