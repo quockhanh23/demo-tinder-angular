@@ -52,7 +52,7 @@ import {AdminComponent} from "./admin/admin.component";
     FormsModule,
     BrowserAnimationsModule,
     MaterialModule,
-    ToastrModule.forRoot({positionClass: 'toast-top-right', preventDuplicates: true}),
+    ToastrModule.forRoot({positionClass: 'toast-top-right', preventDuplicates: true, includeTitleDuplicates: true}),
     NgbModule
   ],
   providers: [

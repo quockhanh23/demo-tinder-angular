@@ -1,6 +1,6 @@
 <div class="chat-app">
   <!-- Danh sách người đã match -->
-  <aside class="sidebar" [class.hide-mobile]="current">
+  <aside class="sidebar" [class.hide-mobile]="current || unavailable">
     <h4 class="sidebar-title">Tin nhắn</h4>
     <div class="search">
       <span class="material-icons-round">search</span>
@@ -17,8 +17,14 @@
   </aside>
 
   <!-- Khung chat -->
-  <section class="chat-window" [class.hide-mobile]="!current">
-    <div *ngIf="!current" class="chat-empty">
+  <section class="chat-window" [class.hide-mobile]="!current && !unavailable">
+    <div *ngIf="unavailable" class="chat-empty">
+      <span class="material-icons-round">speaker_notes_off</span>
+      <div>Không mở được cuộc trò chuyện này.</div>
+      <div class="small mb-3">Hai bạn chưa match, đã bỏ match, hoặc người này không còn hoạt động.</div>
+      <a class="btn btn-sm btn-pink" routerLink="/chat">Về danh sách tin nhắn</a>
+    </div>
+    <div *ngIf="!current && !unavailable" class="chat-empty">
       <span class="material-icons-round">forum</span>
       Chọn một người để bắt đầu trò chuyện
     </div>

@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {Subscription} from "rxjs";
 import {ToastrService} from "ngx-toastr";
 import {AdminService, Statistics} from "../services/admin.service";
 import {AuthService} from "../services/auth.service";
@@ -36,6 +37,10 @@ export class AdminComponent implements OnInit {
   reportPage = 0;
   reportTotalPages = 0;
 
+  // Đổi bộ lọc / chuyển trang nhanh: huỷ request cũ để kết quả về muộn không đè lên kết quả mới
+  private usersSub?: Subscription;
+  private reportsSub?: Subscription;
+
   constructor(private adminService: AdminService,
               private auth: AuthService,
               private toastr: ToastrService) {
@@ -57,7 +62,8 @@ export class AdminComponent implements OnInit {
   }
 
   loadUsers(page: number) {
-    this.adminService.users(this.auth.userId, this.appliedSearch, page, PAGE_SIZE).subscribe(rs => {
+    this.usersSub?.unsubscribe();
+    this.usersSub = this.adminService.users(this.auth.userId, this.appliedSearch, page, PAGE_SIZE).subscribe(rs => {
       this.users = rs.content;
       this.userPage = page;
       this.userTotalPages = rs.page.totalPages;
@@ -80,7 +86,8 @@ export class AdminComponent implements OnInit {
   }
 
   loadReports(page: number) {
-    this.adminService.reports(this.auth.userId, this.reportStatus, page, PAGE_SIZE).subscribe(rs => {
+    this.reportsSub?.unsubscribe();
+    this.reportsSub = this.adminService.reports(this.auth.userId, this.reportStatus, page, PAGE_SIZE).subscribe(rs => {
       // Vừa xử lý xong báo cáo cuối của trang cuối -> lùi về trang cuối còn dữ liệu
       if (rs.content.length === 0 && page > 0) {
         this.loadReports(Math.max(0, Math.min(page, rs.page.totalPages) - 1));
