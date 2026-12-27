@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ToastrService} from "ngx-toastr";
-import {Observable} from "rxjs";
+import {catchError, Observable, of, switchMap} from "rxjs";
 import {UserService} from "../../services/user.service";
 import {MatchesService} from "../../services/matches.service";
 import {AuthService} from "../../services/auth.service";
@@ -67,6 +67,29 @@ export class UserListComponent implements OnInit {
     this.matchesService.dropHeart(this.auth.userId, Number(this.current?.id)).subscribe({
       next: () => this.toastr.success('Đã thả tim ⭐'),
       error: err => this.toastr.error(errorMsg(err))
+    });
+  }
+
+  // Hoàn tác lượt quẹt gần nhất: đưa người đó về lại đầu danh sách
+  undo() {
+    if (this.busy) return;
+    this.busy = true;
+    this.matchesService.undo().pipe(
+      // Lượt quẹt đã hoàn tác xong; người đó có thể không xem được nữa (đã chặn, bị khoá) -> null
+      switchMap(rs => this.userService.getDetail(rs.idUserAffected).pipe(catchError(() => of(null))))
+    ).subscribe({
+      next: user => {
+        this.busy = false;
+        if (!user) {
+          this.toastr.info('Đã hoàn tác, nhưng người này không còn hiển thị với bạn (đã chặn hoặc bị khoá)');
+          return;
+        }
+        this.users = [user, ...this.users.filter(u => u.id !== user.id)];
+      },
+      error: err => {
+        this.busy = false;
+        this.toastr.error(errorMsg(err));
+      }
     });
   }
 

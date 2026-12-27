@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ToastrService} from "ngx-toastr";
-import {AdminService} from "../services/admin.service";
+import {AdminService, Statistics} from "../services/admin.service";
 import {AuthService} from "../services/auth.service";
 import {User} from "../models/user";
 import {Report} from "../models/report";
@@ -23,8 +23,11 @@ export class AdminComponent implements OnInit {
     return this.auth.userId;
   }
 
+  stats?: Statistics;
+
   users: User[] = [];
   searchText = '';
+  private appliedSearch = ''; // từ khoá đã bấm Tìm, dùng khi chuyển trang
   userPage = 0;
   userTotalPages = 0;
 
@@ -39,12 +42,22 @@ export class AdminComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loadStats();
     this.loadUsers(0);
     this.loadReports(0);
   }
 
+  loadStats() {
+    this.adminService.statistics().subscribe(rs => this.stats = rs);
+  }
+
+  search() {
+    this.appliedSearch = this.searchText;
+    this.loadUsers(0);
+  }
+
   loadUsers(page: number) {
-    this.adminService.users(this.auth.userId, this.searchText, page, PAGE_SIZE).subscribe(rs => {
+    this.adminService.users(this.auth.userId, this.appliedSearch, page, PAGE_SIZE).subscribe(rs => {
       this.users = rs.content;
       this.userPage = page;
       this.userTotalPages = rs.page.totalPages;
@@ -56,6 +69,8 @@ export class AdminComponent implements OnInit {
       next: () => {
         user.status = status;
         this.toastr.success('Đã cập nhật trạng thái');
+        this.loadStats();
+        this.loadReports(this.reportPage); // khoá user thì backend đóng luôn các báo cáo về người đó
       },
       error: err => {
         this.toastr.error(errorMsg(err));
@@ -66,6 +81,11 @@ export class AdminComponent implements OnInit {
 
   loadReports(page: number) {
     this.adminService.reports(this.auth.userId, this.reportStatus, page, PAGE_SIZE).subscribe(rs => {
+      // Vừa xử lý xong báo cáo cuối của trang cuối -> lùi về trang cuối còn dữ liệu
+      if (rs.content.length === 0 && page > 0) {
+        this.loadReports(Math.max(0, Math.min(page, rs.page.totalPages) - 1));
+        return;
+      }
       this.reports = rs.content;
       this.reportPage = page;
       this.reportTotalPages = rs.page.totalPages;
@@ -79,6 +99,7 @@ export class AdminComponent implements OnInit {
       next: () => {
         this.toastr.success('Đã xử lý báo cáo');
         this.loadReports(this.reportPage);
+        this.loadStats();
         if (ban) this.loadUsers(this.userPage);
       },
       error: err => this.toastr.error(errorMsg(err))

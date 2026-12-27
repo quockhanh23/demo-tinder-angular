@@ -200,3 +200,11 @@ textarea.form-control { resize: vertical; }
 .toast-success { background-color: #16a34a; }
 .toast-error { background-color: #e11d48; }
 .icon-btn:disabled { opacity: .4; cursor: default; background: #f4f4f7; color: var(--muted); }
+
+/* Thống kê trang admin */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stats .stat { padding: 16px 20px; margin-top: 0; } /* bỏ khoảng cách của .card-box + .card-box */
+.app-nav .links a { position: relative; }
+.nav-badge { position: absolute; top: 1px; left: 24px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 4px; border-radius: 8px; text-align: center; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--brand); }
+.stat-label { color: var(--muted); font-size: 13px; }

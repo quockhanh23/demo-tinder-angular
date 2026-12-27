@@ -4,8 +4,10 @@ import {Observable} from "rxjs";
 import {Image} from "../models/image";
 import {PageImpl} from "../models/page-impl";
 import {environment} from "../../environments/environment";
+import {fetchAll} from "../common/utils";
 
 const API_URL = environment.apiUrl + '/images';
+const PAGE_SIZE = 100; // tối đa backend cho phép mỗi trang
 
 @Injectable({
   providedIn: 'root'
@@ -23,8 +25,8 @@ export class ImageService {
   }
 
   // ===== Album ảnh
-  list(idUser: number, page = 0, size = 30): Observable<PageImpl<Image>> {
-    return this.http.get<PageImpl<Image>>(`${API_URL}/getAllImage`, {params: {idUser, page, size}});
+  list(idUser: number): Observable<Image[]> {
+    return fetchAll(page => this.http.get<PageImpl<Image>>(`${API_URL}/getAllImage`, {params: {idUser, page, size: PAGE_SIZE}}));
   }
 
   add(idUser: number, imageUrl: string): Observable<Image> {

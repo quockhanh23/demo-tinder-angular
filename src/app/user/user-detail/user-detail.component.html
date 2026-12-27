@@ -1,3 +1,11 @@
+<div class="page" *ngIf="notFound">
+  <div class="empty-box">
+    <span class="material-icons-round">person_off</span>
+    <p class="mb-3">Không xem được hồ sơ này.</p>
+    <a class="btn btn-pink" [routerLink]="isAdmin ? '/admin' : '/userList'">Về trang chính</a>
+  </div>
+</div>
+
 <div class="page" *ngIf="user">
   <a class="back-link mb-3" (click)="back()"><span class="material-icons-round">arrow_back</span>Quay lại</a>
 
@@ -5,12 +13,15 @@
     <div class="col-md-5 mb-4">
       <app-user-card [user]="user"></app-user-card>
       <ng-container *ngIf="!isMe">
-        <div class="swipe-actions">
+        <div class="swipe-actions" *ngIf="!isAdmin">
           <button class="btn-round small heart" title="Thả tim" (click)="dropHeart()">
             <span class="material-icons-round">star</span>
           </button>
-          <button class="btn-round like" title="Thích" (click)="like()">
+          <button *ngIf="!matched" class="btn-round like" title="Thích" (click)="like()">
             <span class="material-icons-round">favorite</span>
+          </button>
+          <button *ngIf="matched" class="btn-round like" title="Đã match, bấm để nhắn tin" [routerLink]="['/chat', id]">
+            <span class="material-icons-round">chat_bubble</span>
           </button>
         </div>
         <div class="sub-actions">
@@ -26,7 +37,7 @@
         <div *ngIf="images.length === 0" class="text-muted">Chưa có ảnh nào.</div>
         <div class="album">
           <a *ngFor="let img of images" [href]="img.imageUrl" target="_blank">
-            <img [src]="img.imageUrl" alt="photo">
+            <img [src]="img.imageUrl" alt="photo" loading="lazy">
           </a>
         </div>
       </div>

@@ -6,12 +6,16 @@
     <h5>Hết người phù hợp rồi</h5>
     <p class="mb-3">Thử nới rộng tiêu chí tìm kiếm để gặp thêm nhiều người nhé.</p>
     <a class="btn btn-pink" routerLink="/setting"><span class="material-icons-round">tune</span>Mở cài đặt</a>
+    <button class="btn btn-ghost ml-2" (click)="undo()" [disabled]="busy"><span class="material-icons-round">undo</span>Hoàn tác</button>
   </div>
 
   <div *ngIf="current" class="swipe-box">
     <app-user-card [user]="current"></app-user-card>
 
     <div class="swipe-actions">
+      <button class="btn-round small" title="Hoàn tác lượt quẹt trước" (click)="undo()" [disabled]="busy">
+        <span class="material-icons-round">undo</span>
+      </button>
       <button class="btn-round dislike" title="Bỏ qua" (click)="dislike()" [disabled]="busy">
         <span class="material-icons-round">close</span>
       </button>

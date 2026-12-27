@@ -111,7 +111,7 @@
             <input type="file" accept="image/*" hidden (change)="uploadPhoto($event)" [disabled]="uploading">
           </label>
           <div *ngFor="let img of images" class="album-item">
-            <img [src]="img.imageUrl" alt="photo">
+            <img [src]="img.imageUrl" alt="photo" loading="lazy">
             <div class="album-actions">
               <button class="btn btn-sm btn-light" title="Làm ảnh đại diện" (click)="setAvatar(img.imageUrl)">
                 <span class="material-icons-round">account_circle</span>

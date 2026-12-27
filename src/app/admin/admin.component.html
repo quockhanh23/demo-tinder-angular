@@ -10,9 +10,18 @@
     </div>
   </div>
 
+  <!-- ===== Thống kê -->
+  <div class="stats" *ngIf="stats">
+    <div class="card-box stat"><div class="stat-value">{{ stats.totalUsers }}</div><div class="stat-label">Tổng người dùng</div></div>
+    <div class="card-box stat"><div class="stat-value">{{ stats.activeUsers }}</div><div class="stat-label">Đang hoạt động</div></div>
+    <div class="card-box stat"><div class="stat-value">{{ stats.bannedUsers }}</div><div class="stat-label">Bị khoá</div></div>
+    <div class="card-box stat"><div class="stat-value">{{ stats.totalMatches }}</div><div class="stat-label">Lượt match</div></div>
+    <div class="card-box stat"><div class="stat-value">{{ stats.pendingReports }}</div><div class="stat-label">Báo cáo chờ xử lý</div></div>
+  </div>
+
   <!-- ===== Người dùng -->
   <div *ngIf="tab === 'users'" class="card-box">
-    <form class="form-inline-row mb-3" (ngSubmit)="loadUsers(0)">
+    <form class="form-inline-row mb-3" (ngSubmit)="search()">
       <input class="form-control" placeholder="Tìm theo username / họ tên" name="searchText" [(ngModel)]="searchText">
       <button class="btn btn-pink" type="submit"><span class="material-icons-round">search</span>Tìm</button>
     </form>

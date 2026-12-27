@@ -1,11 +1,9 @@
 import {Component} from '@angular/core';
 import {Router} from "@angular/router";
 import {ToastrService} from "ngx-toastr";
-import {switchMap} from "rxjs";
 import {UserService} from "../../services/user.service";
 import {AuthService} from "../../services/auth.service";
 import {WebSocketService} from "../../services/web-socket.service";
-import {User} from "../../models/user";
 import {errorMsg} from "../../common/utils";
 
 @Component({
@@ -32,17 +30,10 @@ export class LoginComponent {
       return;
     }
     this.loading = true;
-    let user: User;
-    // Đăng nhập xong thì hỏi thêm xem có phải admin không
-    this.userService.login(this.username, this.password).pipe(
-      switchMap(u => {
-        user = u;
-        return this.userService.isAdmin(Number(u.id));
-      })
-    ).subscribe({
+    this.userService.login(this.username, this.password).subscribe({
       next: rs => {
-        this.auth.login(user, rs.admin);
-        this.ws.connect(Number(user.id));
+        this.auth.login(rs.user, rs.admin, rs.token);
+        this.ws.connect(Number(rs.user.id));
         this.toastr.success('Đăng nhập thành công');
         this.router.navigate([rs.admin ? '/admin' : '/userList']);
       },

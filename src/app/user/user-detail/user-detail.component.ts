@@ -21,6 +21,8 @@ export class UserDetailComponent implements OnInit {
   user?: User;
   images: Image[] = [];
   id = 0;
+  notFound = false; // không xem được hồ sơ (không tồn tại, bị khoá, đã chặn nhau)
+  matched = false;  // đã match thì hiện nút nhắn tin thay cho nút thích
 
   constructor(private route: ActivatedRoute,
               private router: Router,
@@ -32,18 +34,51 @@ export class UserDetailComponent implements OnInit {
               private toastr: ToastrService) {
   }
 
+  // Admin chỉ xem hồ sơ, không thích / thả tim được
+  get isAdmin() {
+    return this.auth.isAdmin;
+  }
+
   get isMe() {
     return this.id === this.auth.userId;
   }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      this.id = Number(params.get('id'));
-      this.userService.getDetail(this.id).subscribe({
-        next: u => this.user = u,
-        error: err => this.toastr.error(errorMsg(err))
+      const id = Number(params.get('id'));
+      this.id = id;
+      this.user = undefined;
+      this.images = [];
+      this.notFound = false;
+      this.matched = false;
+      this.userService.getDetail(id).subscribe({
+        next: u => {
+          if (id !== this.id) return; // đã chuyển sang hồ sơ khác
+          this.user = u;
+          this.loadExtra(id);
+        },
+        error: err => {
+          if (id !== this.id) return;
+          this.notFound = true;
+          this.toastr.error(errorMsg(err));
+        }
       });
-      this.imageService.list(this.id).subscribe(rs => this.images = rs.content);
+    });
+  }
+
+  private loadExtra(id: number) {
+    this.imageService.list(id).subscribe({
+      next: images => {
+        if (id === this.id) this.images = images;
+      },
+      error: err => this.toastr.error(errorMsg(err))
+    });
+    if (this.isMe || this.isAdmin) return;
+    this.matchesService.matches(this.auth.userId).subscribe({
+      next: users => {
+        if (id === this.id) this.matched = users.some(u => u.id === id);
+      },
+      error: () => {} // không biết đã match chưa thì vẫn hiện nút thích
     });
   }
 

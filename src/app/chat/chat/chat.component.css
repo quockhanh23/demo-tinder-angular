@@ -33,3 +33,5 @@
   .hide-mobile { display: none; }
   .show-mobile { display: inline-flex; }
 }
+.online-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b8bcc6; margin-right: 5px; }
+.online-dot.on { background: #16a34a; }

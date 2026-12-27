@@ -1,3 +1,14 @@
+import {EMPTY, expand, Observable, reduce} from "rxjs";
+import {PageImpl} from "../models/page-impl";
+
+// Tải lần lượt mọi trang rồi gộp lại thành 1 danh sách
+export function fetchAll<T>(fetch: (page: number) => Observable<PageImpl<T>>): Observable<T[]> {
+  return fetch(0).pipe(
+    expand(rs => rs.page.number + 1 < rs.page.totalPages ? fetch(rs.page.number + 1) : EMPTY),
+    reduce((all, rs) => all.concat(rs.content), [] as T[])
+  );
+}
+
 // Các danh sách lựa chọn dùng chung (value gửi lên backend, label hiển thị)
 export interface Option {
   value: string;
@@ -57,5 +68,14 @@ export function age(dateOfBird?: string): number | null {
 
 // Lấy câu thông báo lỗi từ response của backend
 export function errorMsg(err: any): string {
-  return err?.error?.message || 'Có lỗi xảy ra, vui lòng thử lại';
+  let body = err?.error;
+  // Request dùng responseType 'text' (upload ảnh): body lỗi là chuỗi JSON chưa được đọc
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      body = null;
+    }
+  }
+  return body?.message || 'Có lỗi xảy ra, vui lòng thử lại';
 }

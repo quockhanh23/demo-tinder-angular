@@ -1,8 +1,10 @@
 import {Injectable, NgZone} from '@angular/core';
+import {HttpClient} from "@angular/common/http";
 import {Subject} from "rxjs";
 import {ChatMessage} from "../models/chat-message";
 import {User} from "../models/user";
 import {environment} from "../../environments/environment";
+import {AuthService} from "./auth.service";
 
 // Thư viện SockJS + Stomp được nạp trong index.html
 declare var SockJS: any;
@@ -18,9 +20,13 @@ export interface SeenEvent {
   seenBy: number;
 }
 
+export interface HeartEvent {
+  fromUser: User;
+}
+
 /**
- * 1 kết nối WebSocket cho cả app, nhận 3 loại sự kiện:
- * tin nhắn mới, thông báo match, thông báo "đã xem".
+ * 1 kết nối WebSocket cho cả app, nhận các sự kiện:
+ * tin nhắn mới, thông báo match, "đã xem", được thả tim, lỗi gửi tin nhắn.
  */
 @Injectable({
   providedIn: 'root'
@@ -33,8 +39,11 @@ export class WebSocketService {
   messages$ = new Subject<ChatMessage>();
   matches$ = new Subject<MatchEvent>();
   seen$ = new Subject<SeenEvent>();
+  hearts$ = new Subject<HeartEvent>();
+  errors$ = new Subject<{ message: string }>();
+  reconnected$ = new Subject<void>(); // vừa nối lại sau khi mất kết nối -> cần tải bù dữ liệu
 
-  constructor(private zone: NgZone) {
+  constructor(private zone: NgZone, private auth: AuthService, private http: HttpClient) {
   }
 
   connect(userId: number) {
@@ -44,21 +53,32 @@ export class WebSocketService {
     this.open(userId);
   }
 
-  private open(userId: number) {
+  private open(userId: number, isRetry = false) {
     const client = Stomp.over(new SockJS(environment.wsUrl));
     client.debug = () => {}; // tắt log của Stomp
     this.stompClient = client;
-    client.connect({}, () => {
+    // Backend kiểm tra token ở frame CONNECT
+    client.connect({Authorization: `Bearer ${this.auth.token}`}, () => {
       this.subscribe(client, `/user/${userId}/queue/messages`, this.messages$);
       this.subscribe(client, `/user/${userId}/queue/matches`, this.matches$);
       this.subscribe(client, `/user/${userId}/queue/seen`, this.seen$);
+      this.subscribe(client, `/user/${userId}/queue/hearts`, this.hearts$);
+      this.subscribe(client, `/user/${userId}/queue/errors`, this.errors$);
+      if (isRetry) this.zone.run(() => this.reconnected$.next());
     }, () => {
+      if (this.stompClient === client && this.auth.isLoggedIn()) this.checkSession();
       // Mất kết nối (backend tắt / khởi động lại): thử lại sau 5 giây,
       // trừ khi đã đăng xuất hoặc đã kết nối bằng client khác
       setTimeout(() => {
-        if (this.stompClient === client) this.open(userId);
+        if (this.stompClient === client && this.auth.isLoggedIn()) this.open(userId, true);
       }, 5000);
     });
+  }
+
+  // Bị ngắt có thể do tài khoản bị khoá / phiên hết hạn: gọi thử 1 API cần đăng nhập,
+  // backend trả 401 thì AuthInterceptor báo lý do và đăng xuất. Lỗi khác (backend đang tắt) thì bỏ qua.
+  private checkSession() {
+    this.zone.run(() => this.http.get(`${environment.apiUrl}/users/isAdmin`).subscribe({error: () => {}}));
   }
 
   private subscribe(client: any, destination: string, subject: Subject<any>) {

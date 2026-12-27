@@ -16,15 +16,21 @@ export class AuthService {
     return Number(this.user?.id);
   }
 
+  // Token đăng nhập, gửi kèm mọi request (xem AuthInterceptor)
+  get token(): string | null {
+    return localStorage.getItem('token');
+  }
+
   get isAdmin(): boolean {
     return localStorage.getItem('admin') === 'true';
   }
 
   isLoggedIn(): boolean {
-    return this.user != null;
+    return this.user != null && this.token != null;
   }
 
-  login(user: User, admin: boolean) {
+  login(user: User, admin: boolean, token: string) {
+    localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));
     localStorage.setItem('admin', String(admin));
   }
@@ -35,6 +41,7 @@ export class AuthService {
   }
 
   logout() {
+    localStorage.removeItem('token');
     localStorage.removeItem('user');
     localStorage.removeItem('admin');
   }

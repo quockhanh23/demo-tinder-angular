@@ -1,7 +1,9 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
+import {merge, Subscription} from "rxjs";
 import {ToastrService} from "ngx-toastr";
 import {MatchesService} from "../../services/matches.service";
 import {AuthService} from "../../services/auth.service";
+import {WebSocketService} from "../../services/web-socket.service";
 import {User} from "../../models/user";
 import {DEFAULT_AVATAR, errorMsg} from "../../common/utils";
 
@@ -10,28 +12,43 @@ import {DEFAULT_AVATAR, errorMsg} from "../../common/utils";
   selector: 'app-matches',
   templateUrl: './matches.component.html'
 })
-export class MatchesComponent implements OnInit {
+export class MatchesComponent implements OnInit, OnDestroy {
 
   matches: User[] = [];
   hearts: User[] = [];
+  likedIds = new Set<number>(); // những người đã thả tim cho mình mà mình đã thích lại
   defaultAvatar = DEFAULT_AVATAR;
 
+  private sub?: Subscription;
+
   constructor(private matchesService: MatchesService,
+              private ws: WebSocketService,
               private auth: AuthService,
               private toastr: ToastrService) {
   }
 
   ngOnInit(): void {
     this.load();
+    // Có match / thả tim mới, hoặc vừa nối lại sau khi mất kết nối -> cập nhật danh sách
+    this.sub = merge(this.ws.matches$, this.ws.hearts$, this.ws.reconnected$).subscribe(() => this.load());
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
   }
 
   load() {
-    this.matchesService.matches(this.auth.userId).subscribe(rs => this.matches = rs.content);
-    this.matchesService.hearts(this.auth.userId).subscribe(rs => this.hearts = rs.content);
+    this.matchesService.matches(this.auth.userId).subscribe(users => this.matches = users);
+    this.matchesService.hearts(this.auth.userId).subscribe(users => this.hearts = users);
+    this.matchesService.likedBackIds().subscribe(ids => this.likedIds = new Set(ids));
   }
 
   isMatched(user: User): boolean {
     return this.matches.some(m => m.id === user.id);
+  }
+
+  isLiked(user: User): boolean {
+    return this.likedIds.has(Number(user.id));
   }
 
   like(user: User) {

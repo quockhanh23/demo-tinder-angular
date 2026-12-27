@@ -27,7 +27,12 @@
       <div class="chat-header">
         <a class="icon-btn show-mobile" routerLink="/chat"><span class="material-icons-round">arrow_back</span></a>
         <img [src]="current.user.avatar || defaultAvatar" class="avatar-sm" alt="avatar">
-        <div class="font-weight-bold">{{ current.user.fullName || current.user.username }}</div>
+        <div>
+          <div class="font-weight-bold">{{ current.user.fullName || current.user.username }}</div>
+          <div class="small" [class.text-success]="online" [class.text-muted]="!online">
+            <span class="online-dot" [class.on]="online"></span>{{ online ? 'Đang hoạt động' : 'Ngoại tuyến' }}
+          </div>
+        </div>
         <a class="icon-btn ml-auto" title="Xem hồ sơ" [routerLink]="['/userDetail', current.user.id]">
           <span class="material-icons-round">info</span>
         </a>

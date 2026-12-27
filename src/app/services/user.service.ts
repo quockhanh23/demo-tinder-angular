@@ -8,6 +8,12 @@ import {environment} from "../../environments/environment";
 
 const API_URL = environment.apiUrl;
 
+export interface LoginResponse {
+  token: string;
+  admin: boolean;
+  user: User;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -16,8 +22,18 @@ export class UserService {
   constructor(private http: HttpClient) {
   }
 
-  login(username: string, password: string): Observable<User> {
-    return this.http.post<User>(`${API_URL}/users/login`, {username, password});
+  login(username: string, password: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${API_URL}/users/login`, {username, password});
+  }
+
+  // Huỷ token phía backend
+  logout(): Observable<void> {
+    return this.http.post<void>(`${API_URL}/users/logout`, null);
+  }
+
+  // Người kia có đang online không (đang mở kết nối WebSocket)
+  isOnline(idUser: number): Observable<{ online: boolean }> {
+    return this.http.get<{ online: boolean }>(`${API_URL}/users/isOnline`, {params: {idUser}});
   }
 
   register(user: User): Observable<void> {

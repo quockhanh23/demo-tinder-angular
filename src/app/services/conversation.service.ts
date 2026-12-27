@@ -26,6 +26,11 @@ export class ConversationService {
     return this.http.post<Conversation>(`${API_URL}/addConversation`, null, {params: {senderId, recipientId}});
   }
 
+  // Tổng số tin chưa đọc (hiện trên menu)
+  countAllUnread(): Observable<{ unread: number }> {
+    return this.http.get<{ unread: number }>(`${API_URL}/countAllUnread`);
+  }
+
   countUnread(idConversation: number, idUser: number): Observable<{ unread: number }> {
     return this.http.get<{ unread: number }>(`${API_URL}/countUnread`, {params: {idConversation, idUser}});
   }

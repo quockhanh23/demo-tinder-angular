@@ -25,7 +25,7 @@ export class BlockedComponent implements OnInit {
   }
 
   load() {
-    this.matchesService.blocked(this.auth.userId).subscribe(rs => this.users = rs.content);
+    this.matchesService.blocked(this.auth.userId).subscribe(users => this.users = users);
   }
 
   unblock(user: User) {

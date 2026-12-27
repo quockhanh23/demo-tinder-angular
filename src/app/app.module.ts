@@ -15,7 +15,8 @@ import {RegisterComponent} from './share/register/register.component';
 import {UserListComponent} from './user/user-list/user-list.component';
 import {UserDetailComponent} from "./user/user-detail/user-detail.component";
 import {ChatComponent} from './chat/chat/chat.component';
-import {HttpClientModule} from "@angular/common/http";
+import {HTTP_INTERCEPTORS, HttpClientModule} from "@angular/common/http";
+import {AuthInterceptor} from "./services/auth.interceptor";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {UserCardComponent} from "./user/user-card/user-card.component";
 import {ProfileComponent} from "./user/profile/profile.component";
@@ -54,7 +55,9 @@ import {AdminComponent} from "./admin/admin.component";
     ToastrModule.forRoot({positionClass: 'toast-top-right', preventDuplicates: true}),
     NgbModule
   ],
-  providers: [],
+  providers: [
+    {provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true}
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {

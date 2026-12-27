@@ -1,11 +1,12 @@
 <nav class="app-nav">
-  <a class="brand" routerLink="/userList">
+  <a class="brand" [routerLink]="auth.isAdmin ? '/admin' : '/userList'">
     <span class="material-icons-round">local_fire_department</span>
     <span class="brand-text">Tin-Tinder</span>
   </a>
   <div class="links">
     <a *ngFor="let l of links" [routerLink]="l.path" [title]="l.label" routerLinkActive="active">
       <span class="material-icons-round">{{ l.icon }}</span><span class="label">{{ l.label }}</span>
+      <span *ngIf="l.path === '/chat' && unread.count > 0" class="nav-badge">{{ unread.count > 99 ? '99+' : unread.count }}</span>
     </a>
     <a *ngIf="auth.isAdmin" routerLink="/admin" routerLinkActive="active">
       <span class="material-icons-round">admin_panel_settings</span><span class="label">Quản trị</span>

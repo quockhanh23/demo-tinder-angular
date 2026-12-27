@@ -1,14 +1,16 @@
 import {Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
-import {forkJoin, of, Subscription, switchMap} from "rxjs";
+import {catchError, forkJoin, interval, of, Subscription, switchMap} from "rxjs";
 import {WebSocketService} from "../../services/web-socket.service";
 import {ConversationService} from "../../services/conversation.service";
 import {MatchesService} from "../../services/matches.service";
+import {UserService} from "../../services/user.service";
+import {UnreadService} from "../../services/unread.service";
 import {AuthService} from "../../services/auth.service";
 import {ChatMessage} from "../../models/chat-message";
 import {User} from "../../models/user";
 import {ToastrService} from "ngx-toastr";
-import {DEFAULT_AVATAR} from "../../common/utils";
+import {DEFAULT_AVATAR, errorMsg} from "../../common/utils";
 
 // 1 dòng trong danh sách bên trái
 interface ChatItem {
@@ -18,6 +20,7 @@ interface ChatItem {
 }
 
 const PAGE_SIZE = 20;
+const ONLINE_CHECK_MS = 15000; // hỏi lại trạng thái online mỗi 15 giây
 
 @Component({
   selector: 'app-chat',
@@ -36,16 +39,20 @@ export class ChatComponent implements OnInit, OnDestroy {
   page = 0;
   totalPages = 0;
   defaultAvatar = DEFAULT_AVATAR;
+  online = false; // người đang chat có online không
 
   private selectedUserId = 0; // lấy từ URL /chat/:id
   private subs: Subscription[] = [];
+  private loadVersion = 0; // tăng khi tải lại từ đầu, để bỏ qua các trang cũ đang tải dở
 
   constructor(private route: ActivatedRoute,
               private router: Router,
               private ws: WebSocketService,
               private conversationService: ConversationService,
               private matchesService: MatchesService,
+              private userService: UserService,
               private auth: AuthService,
+              private unread: UnreadService,
               private toastr: ToastrService) {
   }
 
@@ -85,7 +92,13 @@ export class ChatComponent implements OnInit, OnDestroy {
         if (event.idConversation === this.current?.idConversation) {
           this.messages.filter(m => this.isMine(m)).forEach(m => m.status = 'SEEN');
         }
-      })
+      }),
+      this.ws.reconnected$.subscribe(() => {
+        // Tin nhắn đến trong lúc mất kết nối không được đẩy lại -> tải bù
+        this.loadItems();
+        this.reloadMessages();
+      }),
+      interval(ONLINE_CHECK_MS).subscribe(() => this.checkOnline())
     );
   }
 
@@ -96,16 +109,23 @@ export class ChatComponent implements OnInit, OnDestroy {
   // Lấy danh sách match, mỗi người kèm id cuộc trò chuyện và số tin chưa đọc
   private loadItems() {
     this.matchesService.matches(this.me).pipe(
-      switchMap(rs => rs.content.length === 0 ? of([]) : forkJoin(
-        rs.content.map(user => this.conversationService.getOrCreate(this.me, Number(user.id)).pipe(
+      switchMap(users => users.length === 0 ? of([]) : forkJoin(
+        users.map(user => this.conversationService.getOrCreate(this.me, Number(user.id)).pipe(
           switchMap(conv => this.conversationService.countUnread(conv.id, this.me).pipe(
-            switchMap(c => of({user, idConversation: conv.id, unread: c.unread}))
-          ))
+            switchMap(c => of({user, idConversation: conv.id, unread: c.unread} as ChatItem))
+          )),
+          catchError(() => of(null)) // 1 cuộc trò chuyện lỗi thì vẫn hiện các cuộc còn lại
         ))
       ))
-    ).subscribe(items => {
-      this.items = items;
-      this.openSelected();
+    ).subscribe({
+      next: (items: (ChatItem | null)[]) => {
+        this.items = items.filter((i): i is ChatItem => i !== null);
+        if (this.items.length < items.length && this.auth.isLoggedIn()) {
+          this.toastr.warning('Một số cuộc trò chuyện không tải được, hãy tải lại trang');
+        }
+        this.openSelected();
+      },
+      error: err => this.toastr.error(errorMsg(err))
     });
   }
 
@@ -125,22 +145,53 @@ export class ChatComponent implements OnInit, OnDestroy {
     }
     this.current = item;
     this.messages = [];
+    this.content = ''; // tin đang gõ dở là của người trước, không gửi nhầm sang người này
+    this.online = false;
     this.loadPage(0);
     this.markSeen();
+    this.checkOnline();
+  }
+
+  private checkOnline() {
+    const item = this.current;
+    if (!item) return;
+    this.userService.isOnline(Number(item.user.id)).subscribe(rs => {
+      if (item === this.current) this.online = rs.online;
+    });
   }
 
   // Backend trả tin mới nhất trước -> đảo lại để hiển thị từ cũ đến mới
   private loadPage(page: number) {
     const item = this.current;
     if (!item) return;
+    const version = this.loadVersion;
     this.conversationService.getChatByConversation(item.idConversation, page, PAGE_SIZE).subscribe(rs => {
-      if (item !== this.current) return; // đã chuyển sang cuộc trò chuyện khác
+      // Đã chuyển sang cuộc trò chuyện khác hoặc đã tải lại từ đầu
+      if (item.idConversation !== this.current?.idConversation || version !== this.loadVersion) return;
       const older = rs.content.slice().reverse()
         .filter(m => !this.messages.some(x => x.id === m.id)); // tránh trùng
       this.messages = older.concat(this.messages);
       this.page = page;
       this.totalPages = rs.page.totalPages;
       if (page === 0) this.scrollToBottom();
+    });
+  }
+
+  // Tải lại các tin mới nhất của cuộc trò chuyện đang mở (sau khi nối lại WebSocket)
+  private reloadMessages() {
+    const item = this.current;
+    if (!item) return;
+    const version = ++this.loadVersion;
+    this.conversationService.getChatByConversation(item.idConversation, 0, PAGE_SIZE).subscribe(rs => {
+      if (item.idConversation !== this.current?.idConversation || version !== this.loadVersion) return;
+      const latest = rs.content.slice().reverse();
+      const lastId = latest.length ? Number(latest[latest.length - 1].id) : 0;
+      // Giữ lại tin vừa đến qua WebSocket trong lúc chờ response
+      this.messages = latest.concat(this.messages.filter(m => Number(m.id) > lastId));
+      this.page = 0;
+      this.totalPages = rs.page.totalPages;
+      this.scrollToBottom();
+      this.markSeen();
     });
   }
 
@@ -165,6 +216,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   private onMessage(msg: ChatMessage) {
     if (msg.idConversation === this.current?.idConversation) {
+      if (this.messages.some(m => m.id === msg.id)) return; // đã có từ lần tải lịch sử
       this.messages.push(msg);
       this.scrollToBottom();
       if (!this.isMine(msg)) this.markSeen(); // đang mở chat thì coi như đã xem
@@ -181,7 +233,8 @@ export class ChatComponent implements OnInit, OnDestroy {
   private markSeen() {
     if (!this.current) return;
     this.current.unread = 0;
-    this.conversationService.markSeen(this.current.idConversation, this.me).subscribe();
+    this.conversationService.markSeen(this.current.idConversation, this.me)
+      .subscribe(() => this.unread.refresh());
   }
 
   isMine(m: ChatMessage): boolean {

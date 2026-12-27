@@ -8,6 +8,8 @@ import {Image} from "../../models/image";
 import {Location} from "../../models/location";
 import {DEFAULT_AVATAR, EDUCATIONS, errorMsg, GENDERS, HABITS} from "../../common/utils";
 
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // khớp giới hạn upload của backend
+
 // Sửa hồ sơ của mình + album ảnh + đổi mật khẩu
 @Component({
   selector: 'app-profile',
@@ -76,11 +78,18 @@ export class ProfileComponent implements OnInit {
   }
 
   private loadDistricts() {
-    this.userService.districts(String(this.form.provinceId)).subscribe(rs => this.districts = rs.data);
+    const provinceId = this.form.provinceId;
+    this.userService.districts(String(provinceId)).subscribe(rs => {
+      // Đã chọn tỉnh khác trong lúc chờ -> bỏ kết quả cũ
+      if (provinceId === this.form.provinceId) this.districts = rs.data;
+    });
   }
 
   private loadWards() {
-    this.userService.wards(String(this.form.districtId)).subscribe(rs => this.wards = rs.data);
+    const districtId = this.form.districtId;
+    this.userService.wards(String(districtId)).subscribe(rs => {
+      if (districtId === this.form.districtId) this.wards = rs.data;
+    });
   }
 
   // Ghép tên xã, huyện, tỉnh thành địa chỉ đầy đủ để hiển thị
@@ -109,15 +118,19 @@ export class ProfileComponent implements OnInit {
 
   // ===== Ảnh
   uploadAvatar(event: Event) {
-    this.uploadFile(event, url => {
-      this.form.avatar = url;
-      this.save();
-    });
+    this.uploadFile(event, url => this.setAvatar(url));
   }
 
+  // Chỉ gửi ảnh đại diện, không lưu kèm các ô đang sửa dở trong hồ sơ
   setAvatar(url?: string) {
-    this.form.avatar = url;
-    this.save();
+    this.userService.update(this.auth.userId, {avatar: url}).subscribe({
+      next: u => {
+        this.form.avatar = u.avatar;
+        this.auth.updateUser(u);
+        this.toastr.success('Đã đổi ảnh đại diện');
+      },
+      error: err => this.toastr.error(errorMsg(err))
+    });
   }
 
   uploadPhoto(event: Event) {
@@ -132,7 +145,7 @@ export class ProfileComponent implements OnInit {
   }
 
   private loadImages() {
-    this.imageService.list(this.auth.userId).subscribe(rs => this.images = rs.content);
+    this.imageService.list(this.auth.userId).subscribe(images => this.images = images);
   }
 
   // Upload file đã chọn lên imgbb rồi gọi callback với link ảnh
@@ -140,6 +153,11 @@ export class ProfileComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
+    if (file.size > MAX_IMAGE_SIZE) {
+      input.value = '';
+      this.toastr.error('Ảnh tối đa 10MB');
+      return;
+    }
     this.uploading = true;
     this.imageService.upload(file).subscribe({
       next: url => {

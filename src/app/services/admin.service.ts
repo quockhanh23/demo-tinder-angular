@@ -8,12 +8,24 @@ import {environment} from "../../environments/environment";
 
 const API_URL = environment.apiUrl + '/admins';
 
+export interface Statistics {
+  totalUsers: number;
+  activeUsers: number;
+  bannedUsers: number;
+  totalMatches: number;
+  pendingReports: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AdminService {
 
   constructor(private http: HttpClient) {
+  }
+
+  statistics(): Observable<Statistics> {
+    return this.http.get<Statistics>(`${API_URL}/statistics`);
   }
 
   users(idAdmin: number, searchText: string, page: number, size: number): Observable<PageImpl<User>> {
