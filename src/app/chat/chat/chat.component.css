@@ -29,6 +29,8 @@
 .send-btn:disabled { opacity: .4; cursor: default; }
 .show-mobile { display: none; }
 @media (max-width: 767px) {
+  /* thanh menu trên điện thoại cao khoảng 148px + lề 12px trên dưới */
+  .chat-app { margin: 12px auto; min-height: 320px; height: calc(100vh - 172px); height: calc(100dvh - 172px); }
   .sidebar { width: 100%; }
   .hide-mobile { display: none; }
   .show-mobile { display: inline-flex; }

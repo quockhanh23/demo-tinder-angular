@@ -170,10 +170,19 @@ export class ChatComponent implements OnInit, OnDestroy {
       if (item.idConversation !== this.current?.idConversation || version !== this.loadVersion) return;
       const older = rs.content.slice().reverse()
         .filter(m => !this.messages.some(x => x.id === m.id)); // tránh trùng
+      const box = this.messageBox?.nativeElement;
+      const fromBottom = box ? box.scrollHeight - box.scrollTop : 0;
       this.messages = older.concat(this.messages);
       this.page = page;
       this.totalPages = rs.page.totalPages;
-      if (page === 0) this.scrollToBottom();
+      if (page === 0) {
+        this.scrollToBottom();
+      } else {
+        // Tin cũ chèn lên trên: giữ nguyên khoảng cách tới đáy để tin đang đọc không bị nhảy chỗ
+        setTimeout(() => {
+          if (box) box.scrollTop = box.scrollHeight - fromBottom;
+        });
+      }
     });
   }
 
@@ -217,8 +226,10 @@ export class ChatComponent implements OnInit, OnDestroy {
   private onMessage(msg: ChatMessage) {
     if (msg.idConversation === this.current?.idConversation) {
       if (this.messages.some(m => m.id === msg.id)) return; // đã có từ lần tải lịch sử
+      // Đang kéo lên đọc tin cũ thì không kéo xuống cuối (trừ khi chính mình vừa gửi)
+      const follow = this.isMine(msg) || this.isNearBottom();
       this.messages.push(msg);
-      this.scrollToBottom();
+      if (follow) this.scrollToBottom();
       if (!this.isMine(msg)) this.markSeen(); // đang mở chat thì coi như đã xem
     } else if (!this.isMine(msg)) {
       const item = this.items.find(i => i.idConversation === msg.idConversation);
@@ -239,6 +250,11 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   isMine(m: ChatMessage): boolean {
     return m.senderId === this.me;
+  }
+
+  private isNearBottom(): boolean {
+    const box = this.messageBox?.nativeElement;
+    return !box || box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   }
 
   private scrollToBottom() {

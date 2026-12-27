@@ -24,6 +24,7 @@ export class ProfileComponent implements OnInit {
   wards: Location[] = [];
   pw = {oldPassword: '', newPassword: '', confirmPassword: ''};
   uploading = false;
+  private hasDob = false; // hồ sơ đã có ngày sinh (tài khoản admin có thể không có)
   addressChanged = false; // người dùng có chọn lại địa chỉ không
 
   genders = GENDERS;
@@ -39,6 +40,7 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.userService.getDetail(this.auth.userId).subscribe(u => {
+      this.hasDob = !!u.dateOfBird;
       this.form = {
         ...u,
         // input type="date" cần dạng yyyy-MM-dd
@@ -100,15 +102,20 @@ export class ProfileComponent implements OnInit {
   }
 
   save() {
+    if (this.hasDob && !this.form.dateOfBird) {
+      this.toastr.warning('Vui lòng nhập ngày sinh');
+      return;
+    }
     // Không đổi địa chỉ thì giữ nguyên địa chỉ cũ
     if (this.addressChanged) {
       this.form.address = this.buildAddress();
     }
-    // Ngày sinh để trống thì không gửi (backend giữ nguyên)
+    // Chưa từng có ngày sinh và để trống thì không gửi
     const body = {...this.form, dateOfBird: this.form.dateOfBird || undefined};
     this.userService.update(this.auth.userId, body).subscribe({
       next: u => {
         this.addressChanged = false;
+        this.hasDob = !!u.dateOfBird;
         this.auth.updateUser(u);
         this.toastr.success('Đã lưu hồ sơ');
       },

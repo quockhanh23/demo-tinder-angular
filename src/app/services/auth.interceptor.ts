@@ -28,10 +28,11 @@ export class AuthInterceptor implements HttpInterceptor {
     }
     return next.handle(req).pipe(
       catchError((err: HttpErrorResponse) => {
-        if (err.status === 401 && this.auth.isLoggedIn()) {
+        // So token: bỏ qua 401 trả về muộn của phiên cũ khi đã đăng xuất / đăng nhập lại
+        if (err.status === 401 && token === this.auth.token) {
           this.ws.disconnect();
           this.auth.logout();
-          this.toastr.error(errorMsg(err)); // vd: "Tài khoản đã bị khoá"
+          if (token) this.toastr.error(errorMsg(err)); // vd: "Tài khoản đã bị khoá"
           this.router.navigate(['/']);
         }
         return throwError(() => err);

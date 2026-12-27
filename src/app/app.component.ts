@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, HostListener, OnInit} from '@angular/core';
 import {Router} from "@angular/router";
 import {ToastrService} from "ngx-toastr";
 import {AuthService} from "./services/auth.service";
@@ -44,6 +44,22 @@ export class AppComponent implements OnInit {
 
     // Gửi tin nhắn thất bại (bị chặn, đã bỏ match...): backend báo lý do qua WebSocket
     this.ws.errors$.subscribe(event => this.toastr.error(event.message));
+  }
+
+  // Tab khác của trình duyệt vừa đăng xuất / đăng nhập (sự kiện này không bắn ở chính tab gây ra thay đổi)
+  @HostListener('window:storage', ['$event'])
+  onStorage(event: StorageEvent) {
+    if (event.key !== 'token' && event.key !== null) return; // null = localStorage bị xoá hết
+    if (this.auth.token) {
+      if (event.newValue !== event.oldValue) this.reloadApp(); // tab kia đăng nhập phiên khác -> nạp lại theo phiên đó
+    } else {
+      this.ws.disconnect();
+      this.router.navigate(['/']);
+    }
+  }
+
+  reloadApp() {
+    window.location.assign('/');
   }
 
   // Có tin nhắn mới khi đang ở trang khác, bấm vào để mở chat (ở trang chat đã có số chưa đọc trong danh sách)
