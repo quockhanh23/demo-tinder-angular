@@ -40,25 +40,21 @@ export class UserService {
     return this.http.post<void>(`${API_URL}/users/register`, user);
   }
 
-  isAdmin(idUser: number): Observable<{ admin: boolean }> {
-    return this.http.get<{ admin: boolean }>(`${API_URL}/users/isAdmin`, {params: {idUser}});
-  }
-
   getDetail(idUser: number): Observable<User> {
     return this.http.get<User>(`${API_URL}/users/getDetailUser`, {params: {idUser}});
   }
 
-  update(idUser: number, user: User): Observable<User> {
-    return this.http.put<User>(`${API_URL}/users/updateUser`, user, {params: {idUser}});
+  update(user: User): Observable<User> {
+    return this.http.put<User>(`${API_URL}/users/updateUser`, user);
   }
 
-  changePassword(body: { idUser: number, oldPassword: string, newPassword: string, confirmPassword: string }): Observable<User> {
+  changePassword(body: { oldPassword: string, newPassword: string, confirmPassword: string }): Observable<User> {
     return this.http.put<User>(`${API_URL}/users/changePassword`, body);
   }
 
   // Danh sách gợi ý để quẹt
-  discover(idUser: number, page: number, size: number): Observable<PageImpl<User>> {
-    return this.http.get<PageImpl<User>>(`${API_URL}/users/getAllUserByCondition`, {params: {idUser, page, size}});
+  discover(page: number, size: number): Observable<PageImpl<User>> {
+    return this.http.get<PageImpl<User>>(`${API_URL}/users/getAllUserByCondition`, {params: {page, size}});
   }
 
   // ===== Địa chỉ (tỉnh / huyện / xã)

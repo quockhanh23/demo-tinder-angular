@@ -15,8 +15,8 @@ export class SettingService {
   }
 
   // Chưa có setting thì backend trả về null
-  get(idUser: number): Observable<Setting | null> {
-    return this.http.get<Setting | null>(`${API_URL}/getSetting`, {params: {idUser}});
+  get(): Observable<Setting | null> {
+    return this.http.get<Setting | null>(`${API_URL}/getSetting`);
   }
 
   // Backend tự tạo mới hoặc cập nhật

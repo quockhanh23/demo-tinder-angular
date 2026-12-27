@@ -36,6 +36,7 @@ export class AdminComponent implements OnInit {
   reportStatus = 'PENDING';
   reportPage = 0;
   reportTotalPages = 0;
+  reportsLoaded = false;
 
   // Đổi bộ lọc / chuyển trang nhanh: huỷ request cũ để kết quả về muộn không đè lên kết quả mới
   private usersSub?: Subscription;
@@ -53,7 +54,11 @@ export class AdminComponent implements OnInit {
   }
 
   loadStats() {
-    this.adminService.statistics().subscribe(rs => this.stats = rs);
+    this.adminService.statistics().subscribe({next: rs => this.stats = rs, error: this.showError});
+  }
+
+  private showError = (err: any) => {
+    this.toastr.error(errorMsg(err));
   }
 
   search() {
@@ -63,15 +68,15 @@ export class AdminComponent implements OnInit {
 
   loadUsers(page: number) {
     this.usersSub?.unsubscribe();
-    this.usersSub = this.adminService.users(this.auth.userId, this.appliedSearch, page, PAGE_SIZE).subscribe(rs => {
+    this.usersSub = this.adminService.users(this.appliedSearch, page, PAGE_SIZE).subscribe({next: rs => {
       this.users = rs.content;
       this.userPage = page;
       this.userTotalPages = rs.page.totalPages;
-    });
+    }, error: this.showError});
   }
 
   changeStatus(user: User, status: string) {
-    this.adminService.changeStatus(this.auth.userId, Number(user.id), status).subscribe({
+    this.adminService.changeStatus(Number(user.id), status).subscribe({
       next: () => {
         user.status = status;
         this.toastr.success('Đã cập nhật trạng thái');
@@ -87,7 +92,7 @@ export class AdminComponent implements OnInit {
 
   loadReports(page: number) {
     this.reportsSub?.unsubscribe();
-    this.reportsSub = this.adminService.reports(this.auth.userId, this.reportStatus, page, PAGE_SIZE).subscribe(rs => {
+    this.reportsSub = this.adminService.reports(this.reportStatus, page, PAGE_SIZE).subscribe({next: rs => {
       // Vừa xử lý xong báo cáo cuối của trang cuối -> lùi về trang cuối còn dữ liệu
       if (rs.content.length === 0 && page > 0) {
         this.loadReports(Math.max(0, Math.min(page, rs.page.totalPages) - 1));
@@ -96,13 +101,14 @@ export class AdminComponent implements OnInit {
       this.reports = rs.content;
       this.reportPage = page;
       this.reportTotalPages = rs.page.totalPages;
-    });
+      this.reportsLoaded = true;
+    }, error: this.showError});
   }
 
   // ban = true: khoá người bị báo cáo, false: bỏ qua báo cáo
   handle(report: Report, ban: boolean) {
     if (ban && !confirm(`Khoá tài khoản ${report.reportedUsername}?`)) return;
-    this.adminService.handleReport(this.auth.userId, report.id, ban).subscribe({
+    this.adminService.handleReport(report.id, ban).subscribe({
       next: () => {
         this.toastr.success('Đã xử lý báo cáo');
         this.loadReports(this.reportPage);

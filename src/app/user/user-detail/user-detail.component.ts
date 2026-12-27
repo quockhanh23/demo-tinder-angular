@@ -74,9 +74,9 @@ export class UserDetailComponent implements OnInit {
       error: err => this.toastr.error(errorMsg(err))
     });
     if (this.isMe || this.isAdmin) return;
-    this.matchesService.matches(this.auth.userId).subscribe({
-      next: users => {
-        if (id === this.id) this.matched = users.some(u => u.id === id);
+    this.matchesService.isMatched(id).subscribe({
+      next: rs => {
+        if (id === this.id) this.matched = rs.matched;
       },
       error: () => {} // không biết đã match chưa thì vẫn hiện nút thích
     });
@@ -87,7 +87,7 @@ export class UserDetailComponent implements OnInit {
   }
 
   like() {
-    this.matchesService.like(this.auth.userId, this.id).subscribe({
+    this.matchesService.like(this.id).subscribe({
       next: rs => {
         if (!rs.matched) this.toastr.success('Đã thích ❤');
         this.back();
@@ -97,7 +97,7 @@ export class UserDetailComponent implements OnInit {
   }
 
   dropHeart() {
-    this.matchesService.dropHeart(this.auth.userId, this.id).subscribe({
+    this.matchesService.dropHeart(this.id).subscribe({
       next: () => this.toastr.success('Đã thả tim ⭐'),
       error: err => this.toastr.error(errorMsg(err))
     });
@@ -106,7 +106,7 @@ export class UserDetailComponent implements OnInit {
   report() {
     const reason = prompt('Lý do báo cáo:');
     if (!reason) return;
-    this.matchesService.report(this.auth.userId, this.id, reason).subscribe({
+    this.matchesService.report(this.id, reason).subscribe({
       next: () => this.toastr.success('Đã gửi báo cáo, admin sẽ xem xét'),
       error: err => this.toastr.error(errorMsg(err))
     });
@@ -114,7 +114,7 @@ export class UserDetailComponent implements OnInit {
 
   block() {
     if (!confirm('Chặn người này?')) return;
-    this.matchesService.block(this.auth.userId, this.id).subscribe({
+    this.matchesService.block(this.id).subscribe({
       next: () => {
         this.toastr.success('Đã chặn');
         this.router.navigate(['/userList']);

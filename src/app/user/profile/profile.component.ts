@@ -24,6 +24,8 @@ export class ProfileComponent implements OnInit {
   wards: Location[] = [];
   pw = {oldPassword: '', newPassword: '', confirmPassword: ''};
   uploading = false;
+  loaded = false; // đã tải được hồ sơ
+  failed = false;
   private hasDob = false; // hồ sơ đã có ngày sinh (tài khoản admin có thể không có)
   addressChanged = false; // người dùng có chọn lại địa chỉ không
 
@@ -39,7 +41,13 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.userService.getDetail(this.auth.userId).subscribe(u => {
+    this.load();
+  }
+
+  load() {
+    this.failed = false;
+    this.userService.getDetail(this.auth.userId).subscribe({next: u => {
+      this.loaded = true;
       this.hasDob = !!u.dateOfBird;
       this.form = {
         ...u,
@@ -54,12 +62,19 @@ export class ProfileComponent implements OnInit {
       };
       if (this.form.provinceId) this.loadDistricts();
       if (this.form.districtId) this.loadWards();
-    });
+    }, error: err => {
+      this.failed = true;
+      this.showError(err);
+    }});
     this.userService.provinces().subscribe({
       next: rs => this.provinces = rs.data,
       error: () => this.toastr.warning('Không tải được danh sách tỉnh/thành')
     });
     this.loadImages();
+  }
+
+  private showError = (err: any) => {
+    this.toastr.error(errorMsg(err));
   }
 
   // ===== Địa chỉ: chọn tỉnh -> tải huyện, chọn huyện -> tải xã
@@ -81,16 +96,22 @@ export class ProfileComponent implements OnInit {
 
   private loadDistricts() {
     const provinceId = this.form.provinceId;
-    this.userService.districts(String(provinceId)).subscribe(rs => {
+    this.userService.districts(String(provinceId)).subscribe({
       // Đã chọn tỉnh khác trong lúc chờ -> bỏ kết quả cũ
-      if (provinceId === this.form.provinceId) this.districts = rs.data;
+      next: rs => {
+        if (provinceId === this.form.provinceId) this.districts = rs.data;
+      },
+      error: this.showError
     });
   }
 
   private loadWards() {
     const districtId = this.form.districtId;
-    this.userService.wards(String(districtId)).subscribe(rs => {
-      if (districtId === this.form.districtId) this.wards = rs.data;
+    this.userService.wards(String(districtId)).subscribe({
+      next: rs => {
+        if (districtId === this.form.districtId) this.wards = rs.data;
+      },
+      error: this.showError
     });
   }
 
@@ -112,7 +133,7 @@ export class ProfileComponent implements OnInit {
     }
     // Chưa từng có ngày sinh và để trống thì không gửi
     const body = {...this.form, dateOfBird: this.form.dateOfBird || undefined};
-    this.userService.update(this.auth.userId, body).subscribe({
+    this.userService.update(body).subscribe({
       next: u => {
         this.addressChanged = false;
         this.hasDob = !!u.dateOfBird;
@@ -130,7 +151,7 @@ export class ProfileComponent implements OnInit {
 
   // Chỉ gửi ảnh đại diện, không lưu kèm các ô đang sửa dở trong hồ sơ
   setAvatar(url?: string) {
-    this.userService.update(this.auth.userId, {avatar: url}).subscribe({
+    this.userService.update({avatar: url}).subscribe({
       next: u => {
         this.form.avatar = u.avatar;
         this.auth.updateUser(u);
@@ -142,17 +163,17 @@ export class ProfileComponent implements OnInit {
 
   uploadPhoto(event: Event) {
     this.uploadFile(event, url => {
-      this.imageService.add(this.auth.userId, url).subscribe(() => this.loadImages());
+      this.imageService.add(url).subscribe({next: () => this.loadImages(), error: this.showError});
     });
   }
 
   deletePhoto(id?: number) {
     if (!id || !confirm('Xoá ảnh này?')) return;
-    this.imageService.delete(id).subscribe(() => this.loadImages());
+    this.imageService.delete(id).subscribe({next: () => this.loadImages(), error: this.showError});
   }
 
   private loadImages() {
-    this.imageService.list(this.auth.userId).subscribe(images => this.images = images);
+    this.imageService.list(this.auth.userId).subscribe({next: images => this.images = images, error: this.showError});
   }
 
   // Upload file đã chọn lên imgbb rồi gọi callback với link ảnh
@@ -182,7 +203,7 @@ export class ProfileComponent implements OnInit {
 
   // ===== Đổi mật khẩu
   changePassword() {
-    this.userService.changePassword({idUser: this.auth.userId, ...this.pw}).subscribe({
+    this.userService.changePassword(this.pw).subscribe({
       next: () => {
         this.toastr.success('Đã đổi mật khẩu');
         this.pw = {oldPassword: '', newPassword: '', confirmPassword: ''};

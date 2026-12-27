@@ -29,8 +29,8 @@ export class ImageService {
     return fetchAll(page => this.http.get<PageImpl<Image>>(`${API_URL}/getAllImage`, {params: {idUser, page, size: PAGE_SIZE}}));
   }
 
-  add(idUser: number, imageUrl: string): Observable<Image> {
-    return this.http.post<Image>(`${API_URL}/addNewImage`, {idUser, imageUrl});
+  add(imageUrl: string): Observable<Image> {
+    return this.http.post<Image>(`${API_URL}/addNewImage`, {imageUrl});
   }
 
   delete(idImage: number): Observable<void> {

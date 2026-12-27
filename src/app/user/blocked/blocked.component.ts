@@ -1,7 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ToastrService} from "ngx-toastr";
 import {MatchesService} from "../../services/matches.service";
-import {AuthService} from "../../services/auth.service";
 import {User} from "../../models/user";
 import {DEFAULT_AVATAR, errorMsg} from "../../common/utils";
 
@@ -14,9 +13,10 @@ export class BlockedComponent implements OnInit {
 
   users: User[] = [];
   defaultAvatar = DEFAULT_AVATAR;
+  loaded = false; // đã tải được ít nhất 1 lần
+  failed = false;
 
   constructor(private matchesService: MatchesService,
-              private auth: AuthService,
               private toastr: ToastrService) {
   }
 
@@ -25,11 +25,21 @@ export class BlockedComponent implements OnInit {
   }
 
   load() {
-    this.matchesService.blocked(this.auth.userId).subscribe(users => this.users = users);
+    this.failed = false;
+    this.matchesService.blocked().subscribe({
+      next: users => {
+        this.users = users;
+        this.loaded = true;
+      },
+      error: err => {
+        this.failed = true;
+        this.toastr.error(errorMsg(err));
+      }
+    });
   }
 
   unblock(user: User) {
-    this.matchesService.unblock(this.auth.userId, Number(user.id)).subscribe({
+    this.matchesService.unblock(Number(user.id)).subscribe({
       next: () => {
         this.toastr.success('Đã bỏ chặn');
         this.load();

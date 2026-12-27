@@ -1,8 +1,7 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {merge, Subscription} from "rxjs";
+import {forkJoin, merge, Subscription} from "rxjs";
 import {ToastrService} from "ngx-toastr";
 import {MatchesService} from "../../services/matches.service";
-import {AuthService} from "../../services/auth.service";
 import {WebSocketService} from "../../services/web-socket.service";
 import {User} from "../../models/user";
 import {DEFAULT_AVATAR, errorMsg} from "../../common/utils";
@@ -18,12 +17,14 @@ export class MatchesComponent implements OnInit, OnDestroy {
   hearts: User[] = [];
   likedIds = new Set<number>(); // những người đã thả tim cho mình mà mình đã thích lại
   defaultAvatar = DEFAULT_AVATAR;
+  loaded = false; // đã tải được ít nhất 1 lần (chưa tải được thì không hiện "chưa có match")
+  failed = false;
 
   private sub?: Subscription;
+  private loadSub?: Subscription;
 
   constructor(private matchesService: MatchesService,
               private ws: WebSocketService,
-              private auth: AuthService,
               private toastr: ToastrService) {
   }
 
@@ -35,12 +36,28 @@ export class MatchesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.loadSub?.unsubscribe();
   }
 
   load() {
-    this.matchesService.matches(this.auth.userId).subscribe(users => this.matches = users);
-    this.matchesService.hearts(this.auth.userId).subscribe(users => this.hearts = users);
-    this.matchesService.likedBackIds().subscribe(ids => this.likedIds = new Set(ids));
+    this.failed = false;
+    this.loadSub?.unsubscribe(); // tải lại liên tiếp thì chỉ lấy kết quả mới nhất
+    this.loadSub = forkJoin({
+      matches: this.matchesService.matches(),
+      hearts: this.matchesService.hearts(),
+      likedIds: this.matchesService.likedBackIds()
+    }).subscribe({
+      next: rs => {
+        this.matches = rs.matches;
+        this.hearts = rs.hearts;
+        this.likedIds = new Set(rs.likedIds);
+        this.loaded = true;
+      },
+      error: err => {
+        this.failed = true;
+        this.toastr.error(errorMsg(err));
+      }
+    });
   }
 
   isMatched(user: User): boolean {
@@ -52,7 +69,7 @@ export class MatchesComponent implements OnInit, OnDestroy {
   }
 
   like(user: User) {
-    this.matchesService.like(this.auth.userId, Number(user.id)).subscribe({
+    this.matchesService.like(Number(user.id)).subscribe({
       next: rs => {
         if (!rs.matched) this.toastr.success('Đã thích ❤');
         this.load();
@@ -63,7 +80,7 @@ export class MatchesComponent implements OnInit, OnDestroy {
 
   unmatch(user: User) {
     if (!confirm(`Bỏ match với ${user.fullName || user.username}? Hai bạn sẽ không nhắn tin được nữa.`)) return;
-    this.matchesService.unmatch(this.auth.userId, Number(user.id)).subscribe({
+    this.matchesService.unmatch(Number(user.id)).subscribe({
       next: () => {
         this.toastr.success('Đã bỏ match');
         this.load();

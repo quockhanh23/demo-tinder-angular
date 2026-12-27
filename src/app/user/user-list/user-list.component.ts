@@ -3,7 +3,6 @@ import {ToastrService} from "ngx-toastr";
 import {catchError, Observable, of, switchMap} from "rxjs";
 import {UserService} from "../../services/user.service";
 import {MatchesService} from "../../services/matches.service";
-import {AuthService} from "../../services/auth.service";
 import {User} from "../../models/user";
 import {errorMsg} from "../../common/utils";
 
@@ -21,7 +20,6 @@ export class UserListComponent implements OnInit {
 
   constructor(private userService: UserService,
               private matchesService: MatchesService,
-              private auth: AuthService,
               private toastr: ToastrService) {
   }
 
@@ -36,7 +34,7 @@ export class UserListComponent implements OnInit {
   // Người đã like/dislike sẽ không còn trong danh sách nên luôn lấy trang 0
   load() {
     this.loading = true;
-    this.userService.discover(this.auth.userId, 0, 10).subscribe({
+    this.userService.discover(0, 10).subscribe({
       next: rs => {
         this.users = rs.content;
         this.loading = false;
@@ -50,21 +48,21 @@ export class UserListComponent implements OnInit {
 
   like() {
     // Nếu match, thông báo sẽ đến qua WebSocket (xem AppComponent)
-    this.doAction(this.matchesService.like(this.auth.userId, Number(this.current?.id)));
+    this.doAction(this.matchesService.like(Number(this.current?.id)));
   }
 
   dislike() {
-    this.doAction(this.matchesService.dislike(this.auth.userId, Number(this.current?.id)));
+    this.doAction(this.matchesService.dislike(Number(this.current?.id)));
   }
 
   block() {
     if (!confirm(`Chặn ${this.current?.fullName || this.current?.username}?`)) return;
-    this.doAction(this.matchesService.block(this.auth.userId, Number(this.current?.id)), 'Đã chặn');
+    this.doAction(this.matchesService.block(Number(this.current?.id)), 'Đã chặn');
   }
 
   // Thả tim: người kia sẽ thấy mình trong mục "Thả tim", vẫn ở lại thẻ hiện tại
   dropHeart() {
-    this.matchesService.dropHeart(this.auth.userId, Number(this.current?.id)).subscribe({
+    this.matchesService.dropHeart(Number(this.current?.id)).subscribe({
       next: () => this.toastr.success('Đã thả tim ⭐'),
       error: err => this.toastr.error(errorMsg(err))
     });
@@ -96,7 +94,7 @@ export class UserListComponent implements OnInit {
   report() {
     const reason = prompt('Lý do báo cáo:');
     if (!reason) return;
-    this.matchesService.report(this.auth.userId, Number(this.current?.id), reason).subscribe({
+    this.matchesService.report(Number(this.current?.id), reason).subscribe({
       next: () => this.toastr.success('Đã gửi báo cáo, admin sẽ xem xét'),
       error: err => this.toastr.error(errorMsg(err))
     });

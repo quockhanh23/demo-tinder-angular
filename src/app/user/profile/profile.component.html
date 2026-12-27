@@ -4,7 +4,13 @@
     <p class="page-sub">Hồ sơ càng đầy đủ thì càng dễ được match.</p>
   </div>
 
-  <div class="row">
+  <div *ngIf="failed && !loaded" class="empty-box mb-4">
+    <span class="material-icons-round">cloud_off</span>
+    <p class="mb-3">Không tải được hồ sơ.</p>
+    <button class="btn btn-pink" (click)="load()">Thử lại</button>
+  </div>
+
+  <div class="row" *ngIf="loaded">
     <!-- Ảnh đại diện -->
     <div class="col-lg-4 mb-4">
       <div class="card-box text-center">
@@ -35,7 +41,7 @@
           </div>
           <div class="form-group col-md-3 col-6">
             <label>Ngày sinh</label>
-            <input class="form-control" type="date" name="dateOfBird" [(ngModel)]="form.dateOfBird">
+            <input class="form-control" type="date" max="9999-12-31" name="dateOfBird" [(ngModel)]="form.dateOfBird">
           </div>
         </div>
         <div class="form-group">

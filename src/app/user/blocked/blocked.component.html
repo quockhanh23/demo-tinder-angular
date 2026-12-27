@@ -3,7 +3,12 @@
     <h3 class="page-title">Đã chặn</h3>
     <p class="page-sub">Những người này không thấy bạn và không nhắn tin được cho bạn.</p>
   </div>
-  <div *ngIf="users.length === 0" class="empty-box">
+  <div *ngIf="failed && !loaded" class="empty-box">
+    <span class="material-icons-round">cloud_off</span>
+    <p class="mb-3">Không tải được danh sách đã chặn.</p>
+    <button class="btn btn-pink" (click)="load()">Thử lại</button>
+  </div>
+  <div *ngIf="loaded && users.length === 0" class="empty-box">
     <span class="material-icons-round">verified_user</span>
     Bạn chưa chặn ai.
   </div>

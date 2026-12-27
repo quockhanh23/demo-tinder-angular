@@ -1,9 +1,10 @@
 import {Component, OnInit} from '@angular/core';
 import {ToastrService} from "ngx-toastr";
 import {SettingService} from "../../services/setting.service";
-import {AuthService} from "../../services/auth.service";
 import {Setting} from "../../models/setting";
 import {EDUCATIONS, errorMsg, GENDERS, HABITS} from "../../common/utils";
+
+const MAX_AGE = 120; // khớp giới hạn của backend
 
 // Tiêu chí lọc người ở trang Khám phá
 @Component({
@@ -21,14 +22,22 @@ export class SettingComponent implements OnInit {
   genders = GENDERS;
   educations = EDUCATIONS;
   habits = HABITS;
+  // Chưa tải được cài đặt thì không hiện form: bấm Lưu lúc đó sẽ ghi đè cài đặt cũ bằng giá trị mặc định
+  loaded = false;
+  failed = false;
 
   constructor(private settingService: SettingService,
-              private auth: AuthService,
               private toastr: ToastrService) {
   }
 
   ngOnInit(): void {
-    this.settingService.get(this.auth.userId).subscribe(s => {
+    this.load();
+  }
+
+  load() {
+    this.failed = false;
+    this.settingService.get().subscribe({next: s => {
+      this.loaded = true;
       if (s) {
         // null từ DB -> '' để select hiển thị "Tất cả"
         this.setting = {
@@ -39,7 +48,10 @@ export class SettingComponent implements OnInit {
           drinkAlcohol: s.drinkAlcohol || '',
         };
       }
-    });
+    }, error: err => {
+      this.failed = true;
+      this.toastr.error(errorMsg(err));
+    }});
   }
 
   save() {
@@ -49,9 +61,12 @@ export class SettingComponent implements OnInit {
       this.toastr.warning('Khoảng tuổi không hợp lệ');
       return;
     }
+    if (start > MAX_AGE || end > MAX_AGE) {
+      this.toastr.warning('Tuổi tối đa là ' + MAX_AGE);
+      return;
+    }
     this.setting.startAge = start;
     this.setting.endAge = end;
-    this.setting.idUser = this.auth.userId;
     this.settingService.save(this.setting).subscribe({
       next: s => {
         this.setting.id = s.id;
