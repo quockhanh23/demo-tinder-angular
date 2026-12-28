@@ -1,10 +1,15 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ToastrService} from "ngx-toastr";
-import {catchError, Observable, of, switchMap} from "rxjs";
+import {catchError, map, Observable, of, switchMap, tap} from "rxjs";
 import {UserService} from "../../services/user.service";
 import {MatchesService} from "../../services/matches.service";
+import {MatchNoticeService} from "../../services/match-notice.service";
+import {AuthService} from "../../services/auth.service";
 import {User} from "../../models/user";
 import {errorMsg} from "../../common/utils";
+
+// Bấm đúp ở trang trước (vd: Thích ở trang chi tiết) thì lần bấm thứ 2 có thể rơi trúng nút ở trang này
+const OPEN_LOCK_MS = 500;
 
 // Trang quẹt: hiện lần lượt từng người
 @Component({
@@ -12,15 +17,31 @@ import {errorMsg} from "../../common/utils";
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.css']
 })
-export class UserListComponent implements OnInit {
+export class UserListComponent implements OnInit, OnDestroy {
 
   users: User[] = [];
   loading = false;
+  failed = false; // tải danh sách bị lỗi (khác với hết người phù hợp)
   busy = false; // đang gọi API like/dislike/chặn
+  justOpened = true; // trang vừa mở, chưa nhận bấm nút (xem OPEN_LOCK_MS)
+  private openTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private userService: UserService,
               private matchesService: MatchesService,
+              private matchNotice: MatchNoticeService,
+              private auth: AuthService,
               private toastr: ToastrService) {
+  }
+
+  // Tài khoản cũ chưa có ngày sinh: backend chỉ gợi ý người đủ 18 tuổi nên không ai thấy mình
+  get missingDob(): boolean {
+    const me = this.auth.user;
+    return !!me && !this.auth.isAdmin && !me.dateOfBird;
+  }
+
+  // Khoá các nút hành động
+  get locked(): boolean {
+    return this.busy || this.justOpened;
   }
 
   get current(): User | undefined {
@@ -28,12 +49,18 @@ export class UserListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.openTimer = setTimeout(() => this.justOpened = false, OPEN_LOCK_MS);
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.openTimer);
   }
 
   // Người đã like/dislike sẽ không còn trong danh sách nên luôn lấy trang 0
   load() {
     this.loading = true;
+    this.failed = false;
     this.userService.discover(0, 10).subscribe({
       next: rs => {
         this.users = rs.content;
@@ -41,14 +68,20 @@ export class UserListComponent implements OnInit {
       },
       error: err => {
         this.loading = false;
+        this.failed = true;
         this.toastr.error(errorMsg(err));
       }
     });
   }
 
   like() {
-    // Nếu match, thông báo sẽ đến qua WebSocket (xem AppComponent)
-    this.doAction(this.matchesService.like(Number(this.current?.id)));
+    const user = this.current;
+    if (!user) return;
+    this.doAction(this.matchesService.like(Number(user.id)).pipe(
+      tap(rs => {
+        if (rs.matched) this.matchNotice.show(user);
+      })
+    ));
   }
 
   dislike() {
@@ -73,13 +106,16 @@ export class UserListComponent implements OnInit {
     if (this.busy) return;
     this.busy = true;
     this.matchesService.undo().pipe(
-      // Lượt quẹt đã hoàn tác xong; người đó có thể không xem được nữa (đã chặn, bị khoá) -> null
-      switchMap(rs => this.userService.getDetail(rs.idUserAffected).pipe(catchError(() => of(null))))
+      // Lượt quẹt đã hoàn tác xong; người đó có thể không xem được nữa (đã chặn, bị khoá, tạm ẩn) -> null
+      switchMap(rs => this.userService.getDetail(rs.idUserAffected).pipe(
+        map(user => !user.status || user.status === 'ACTIVE' ? user : null),
+        catchError(() => of(null))
+      ))
     ).subscribe({
       next: user => {
         this.busy = false;
         if (!user) {
-          this.toastr.info('Đã hoàn tác, nhưng người này không còn hiển thị với bạn (đã chặn hoặc bị khoá)');
+          this.toastr.info('Đã hoàn tác, nhưng người này không còn hiển thị với bạn (đã chặn, bị khoá hoặc đang tạm ẩn)');
           return;
         }
         this.users = [user, ...this.users.filter(u => u.id !== user.id)];
@@ -92,11 +128,19 @@ export class UserListComponent implements OnInit {
   }
 
   report() {
+    if (this.busy) return;
     const reason = prompt('Lý do báo cáo:');
     if (!reason) return;
+    this.busy = true;
     this.matchesService.report(Number(this.current?.id), reason).subscribe({
-      next: () => this.toastr.success('Đã gửi báo cáo, admin sẽ xem xét'),
-      error: err => this.toastr.error(errorMsg(err))
+      next: () => {
+        this.busy = false;
+        this.toastr.success('Đã gửi báo cáo, admin sẽ xem xét');
+      },
+      error: err => {
+        this.busy = false;
+        this.toastr.error(errorMsg(err));
+      }
     });
   }
 

@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ToastrService} from "ngx-toastr";
 import {SettingService} from "../../services/setting.service";
+import {AuthService} from "../../services/auth.service";
 import {Setting} from "../../models/setting";
 import {EDUCATIONS, errorMsg, GENDERS, HABITS} from "../../common/utils";
 
@@ -27,7 +28,13 @@ export class SettingComponent implements OnInit {
   failed = false;
 
   constructor(private settingService: SettingService,
+              private auth: AuthService,
               private toastr: ToastrService) {
+  }
+
+  // Mình chưa khai báo tỉnh thì backend không lọc theo tỉnh được
+  get missingProvince(): boolean {
+    return !this.auth.user?.provinceId;
   }
 
   ngOnInit(): void {
@@ -70,6 +77,9 @@ export class SettingComponent implements OnInit {
     this.settingService.save(this.setting).subscribe({
       next: s => {
         this.setting.id = s.id;
+        // Backend lưu tuổi là số nguyên (18.5 -> 18): hiện đúng giá trị đã lưu
+        this.setting.startAge = s.startAge;
+        this.setting.endAge = s.endAge;
         this.toastr.success('Đã lưu cài đặt');
       },
       error: err => this.toastr.error(errorMsg(err))

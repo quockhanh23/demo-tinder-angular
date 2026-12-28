@@ -37,6 +37,7 @@ export class AdminComponent implements OnInit {
   reportPage = 0;
   reportTotalPages = 0;
   reportsLoaded = false;
+  handling = false; // đang gửi xử lý báo cáo, bấm đúp không gửi 2 lần
 
   // Đổi bộ lọc / chuyển trang nhanh: huỷ request cũ để kết quả về muộn không đè lên kết quả mới
   private usersSub?: Subscription;
@@ -76,6 +77,12 @@ export class AdminComponent implements OnInit {
   }
 
   changeStatus(user: User, status: string) {
+    // Khoá / xoá thì người đó bị đăng xuất ngay -> hỏi lại, tránh chọn nhầm
+    if ((status === 'BANED' || status === 'DELETED')
+      && !confirm(`Chuyển tài khoản ${user.username} sang "${label(USER_STATUSES, status)}"? Người này sẽ bị đăng xuất ngay.`)) {
+      this.users = this.users.map(u => u === user ? {...u} : u); // vẽ lại dòng này để select về giá trị cũ
+      return;
+    }
     this.adminService.changeStatus(Number(user.id), status).subscribe({
       next: () => {
         user.status = status;
@@ -107,15 +114,21 @@ export class AdminComponent implements OnInit {
 
   // ban = true: khoá người bị báo cáo, false: bỏ qua báo cáo
   handle(report: Report, ban: boolean) {
+    if (this.handling) return;
     if (ban && !confirm(`Khoá tài khoản ${report.reportedUsername}?`)) return;
+    this.handling = true;
     this.adminService.handleReport(report.id, ban).subscribe({
       next: () => {
+        this.handling = false;
         this.toastr.success('Đã xử lý báo cáo');
         this.loadReports(this.reportPage);
         this.loadStats();
         if (ban) this.loadUsers(this.userPage);
       },
-      error: err => this.toastr.error(errorMsg(err))
+      error: err => {
+        this.handling = false;
+        this.toastr.error(errorMsg(err));
+      }
     });
   }
 

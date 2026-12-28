@@ -34,9 +34,9 @@
         <tr *ngFor="let u of users">
           <td>
             <div class="d-flex align-items-center">
-              <img [src]="u.avatar || defaultAvatar" class="avatar-sm mr-2" alt="avatar">
+              <img appAvatarFallback [src]="u.avatar || defaultAvatar" class="avatar-sm mr-2" alt="avatar">
               <div>
-                <div class="font-weight-bold">{{ u.fullName || u.username }}</div>
+                <a class="font-weight-bold" title="Xem hồ sơ" target="_blank" [routerLink]="['/userDetail', u.id]">{{ u.fullName || u.username }}</a>
                 <div class="small text-muted">#{{ u.id }} · @{{ u.username }}</div>
               </div>
             </div>
@@ -73,14 +73,14 @@
         <tbody>
         <tr *ngFor="let r of reports">
           <td class="text-nowrap">{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
-          <td>@{{ r.reportUsername }}</td>
-          <td class="font-weight-bold">@{{ r.reportedUsername }}</td>
+          <td><a title="Xem hồ sơ" target="_blank" [routerLink]="['/userDetail', r.idUserReport]">@{{ r.reportUsername }}</a></td>
+          <td class="font-weight-bold"><a title="Xem hồ sơ" target="_blank" [routerLink]="['/userDetail', r.idUserReported]">@{{ r.reportedUsername }}</a></td>
           <td>{{ r.reason }}</td>
           <td><span class="status status-{{ r.status }}">{{ statusLabel(r.status) }}</span></td>
           <td class="text-nowrap text-right">
             <ng-container *ngIf="r.status === 'PENDING'">
-              <button class="btn btn-sm btn-danger" (click)="handle(r, true)"><span class="material-icons-round">gavel</span>Khoá</button>
-              <button class="btn btn-sm btn-ghost ml-1" (click)="handle(r, false)">Bỏ qua</button>
+              <button class="btn btn-sm btn-danger" [disabled]="handling" (click)="handle(r, true)"><span class="material-icons-round">gavel</span>Khoá</button>
+              <button class="btn btn-sm btn-ghost ml-1" [disabled]="handling" (click)="handle(r, false)">Bỏ qua</button>
             </ng-container>
           </td>
         </tr>

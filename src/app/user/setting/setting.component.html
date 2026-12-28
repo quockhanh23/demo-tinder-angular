@@ -12,7 +12,7 @@
 
   <form *ngIf="loaded" class="card-box" (ngSubmit)="save()">
     <h5><span class="material-icons-round">cake</span>Độ tuổi</h5>
-    <div class="form-row">
+    <div class="form-row align-items-end">
       <div class="form-group col-6">
         <label>Từ</label>
         <input class="form-control" type="number" min="18" max="120" name="startAge" [(ngModel)]="setting.startAge">
@@ -33,6 +33,9 @@
     <div class="custom-control custom-switch mb-4">
       <input class="custom-control-input" type="checkbox" id="sameProvince" name="sameProvince" [(ngModel)]="setting.sameProvince">
       <label class="custom-control-label" for="sameProvince">Chỉ tìm người cùng tỉnh/thành với tôi</label>
+      <div *ngIf="setting.sameProvince && missingProvince" class="small text-danger">
+        Bạn chưa chọn tỉnh/thành nên tiêu chí này chưa có tác dụng. <a routerLink="/profile">Bổ sung ngay</a>
+      </div>
     </div>
 
     <h5><span class="material-icons-round">self_improvement</span>Lối sống</h5>

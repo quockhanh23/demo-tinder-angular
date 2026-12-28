@@ -1,36 +1,47 @@
 <div class="page">
+  <div *ngIf="missingDob" class="alert alert-warning swipe-box mb-3">
+    Bạn chưa có ngày sinh nên người khác không thấy bạn ở Khám phá.
+    <a class="alert-link" routerLink="/profile">Bổ sung ngay</a>
+  </div>
+
   <div *ngIf="loading" class="text-center text-muted py-5">Đang tìm người phù hợp...</div>
 
-  <div *ngIf="!loading && !current" class="empty-box swipe-box">
+  <div *ngIf="failed && !current" class="empty-box swipe-box">
+    <span class="material-icons-round">cloud_off</span>
+    <p class="mb-3">Không tải được danh sách gợi ý.</p>
+    <button class="btn btn-pink" (click)="load()">Thử lại</button>
+  </div>
+
+  <div *ngIf="!loading && !failed && !current" class="empty-box swipe-box">
     <span class="material-icons-round">travel_explore</span>
     <h5>Hết người phù hợp rồi</h5>
     <p class="mb-3">Thử nới rộng tiêu chí tìm kiếm để gặp thêm nhiều người nhé.</p>
     <a class="btn btn-pink" routerLink="/setting"><span class="material-icons-round">tune</span>Mở cài đặt</a>
-    <button class="btn btn-ghost ml-2" (click)="undo()" [disabled]="busy"><span class="material-icons-round">undo</span>Hoàn tác</button>
+    <button class="btn btn-ghost ml-2" (click)="undo()" [disabled]="locked"><span class="material-icons-round">undo</span>Hoàn tác</button>
   </div>
 
   <div *ngIf="current" class="swipe-box">
     <app-user-card [user]="current"></app-user-card>
 
     <div class="swipe-actions">
-      <button class="btn-round small" title="Hoàn tác lượt quẹt trước" (click)="undo()" [disabled]="busy">
+      <button class="btn-round small" title="Hoàn tác lượt quẹt trước" (click)="undo()" [disabled]="locked">
         <span class="material-icons-round">undo</span>
       </button>
-      <button class="btn-round dislike" title="Bỏ qua" (click)="dislike()" [disabled]="busy">
+      <button class="btn-round dislike" title="Bỏ qua" (click)="dislike()" [disabled]="locked">
         <span class="material-icons-round">close</span>
       </button>
-      <button class="btn-round small heart" title="Thả tim" (click)="dropHeart()">
+      <button class="btn-round small heart" title="Thả tim" (click)="dropHeart()" [disabled]="locked">
         <span class="material-icons-round">star</span>
       </button>
-      <button class="btn-round like" title="Thích" (click)="like()" [disabled]="busy">
+      <button class="btn-round like" title="Thích" (click)="like()" [disabled]="locked">
         <span class="material-icons-round">favorite</span>
       </button>
     </div>
 
     <div class="sub-actions">
       <a class="link-btn" [routerLink]="['/userDetail', current.id]"><span class="material-icons-round">photo_library</span>Xem album</a>
-      <button class="link-btn" (click)="report()"><span class="material-icons-round">flag</span>Báo cáo</button>
-      <button class="link-btn" (click)="block()"><span class="material-icons-round">block</span>Chặn</button>
+      <button class="link-btn" (click)="report()" [disabled]="locked"><span class="material-icons-round">flag</span>Báo cáo</button>
+      <button class="link-btn" (click)="block()" [disabled]="locked"><span class="material-icons-round">block</span>Chặn</button>
     </div>
   </div>
 </div>

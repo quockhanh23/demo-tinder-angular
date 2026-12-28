@@ -6,10 +6,14 @@
       <span class="material-icons-round">search</span>
       <input placeholder="Tìm theo tên..." [(ngModel)]="search">
     </div>
+    <div *ngIf="listFailed && !loaded" class="text-center text-muted small p-3">
+      <p class="mb-2">Không tải được danh sách chat.</p>
+      <button class="btn btn-sm btn-pink" (click)="loadItems()">Thử lại</button>
+    </div>
     <div *ngIf="loaded && items.length === 0" class="text-muted small p-3">Chưa có match nào để nhắn tin.</div>
     <div class="chat-list">
       <div *ngFor="let item of filteredItems" class="chat-item" [class.selected]="item === current" (click)="select(item)">
-        <img [src]="item.user.avatar || defaultAvatar" class="avatar-md" alt="avatar">
+        <img appAvatarFallback [src]="item.user.avatar || defaultAvatar" class="avatar-md" alt="avatar">
         <div class="item-name" [class.unread]="item.unread > 0">{{ item.user.fullName || item.user.username }}</div>
         <span *ngIf="item.unread > 0" class="badge-unread">{{ item.unread }}</span>
       </div>
@@ -24,7 +28,7 @@
       <div class="small mb-3">Hai bạn chưa match, đã bỏ match, hoặc người này không còn hoạt động.</div>
       <a class="btn btn-sm btn-pink" routerLink="/chat">Về danh sách tin nhắn</a>
     </div>
-    <div *ngIf="!current && !unavailable" class="chat-empty">
+    <div *ngIf="loaded && !current && !unavailable" class="chat-empty">
       <span class="material-icons-round">forum</span>
       Chọn một người để bắt đầu trò chuyện
     </div>
@@ -32,7 +36,7 @@
     <ng-container *ngIf="current">
       <div class="chat-header">
         <a class="icon-btn show-mobile" routerLink="/chat"><span class="material-icons-round">arrow_back</span></a>
-        <img [src]="current.user.avatar || defaultAvatar" class="avatar-sm" alt="avatar">
+        <img appAvatarFallback [src]="current.user.avatar || defaultAvatar" class="avatar-sm" alt="avatar">
         <div>
           <div class="font-weight-bold">{{ current.user.fullName || current.user.username }}</div>
           <div class="small" [class.text-success]="online" [class.text-muted]="!online">
@@ -50,15 +54,20 @@
             <span class="material-icons-round">history</span>Xem tin nhắn cũ hơn
           </button>
         </div>
-        <div *ngIf="messages.length === 0" class="chat-empty">
-          <img [src]="current.user.avatar || defaultAvatar" class="avatar-lg mb-3" alt="avatar">
+        <div *ngIf="messagesFailed" class="text-center text-muted py-3">
+          <p class="mb-2">Không tải được tin nhắn.</p>
+          <button class="btn btn-sm btn-pink" (click)="reloadMessages()">Thử lại</button>
+        </div>
+        <div *ngIf="loadingMessages && messages.length === 0" class="text-center text-muted py-5">Đang tải tin nhắn...</div>
+        <div *ngIf="!loadingMessages && !messagesFailed && messages.length === 0" class="chat-empty">
+          <img appAvatarFallback [src]="current.user.avatar || defaultAvatar" class="avatar-lg mb-3" alt="avatar">
           Hai bạn đã match! Gửi lời chào đầu tiên nhé 👋
         </div>
         <!-- Bọc ngIf để lastMineIndex chỉ tính 1 lần cho cả danh sách -->
         <ng-container *ngIf="{index: lastMineIndex} as lastMine">
           <ng-container *ngFor="let m of messages; let i = index; trackBy: trackMessage">
             <div class="msg-row" [class.me]="isMine(m)">
-              <img *ngIf="!isMine(m)" [src]="current.user.avatar || defaultAvatar" class="avatar-xs" alt="avatar">
+              <img appAvatarFallback *ngIf="!isMine(m)" [src]="current.user.avatar || defaultAvatar" class="avatar-xs" alt="avatar">
               <div class="msg" [class.me]="isMine(m)" [title]="m.createdAt | date:'HH:mm dd/MM/yyyy'">{{ m.content }}</div>
             </div>
             <!-- Trạng thái dưới tin nhắn cuối cùng mình gửi -->

@@ -14,19 +14,19 @@
       <app-user-card [user]="user"></app-user-card>
       <ng-container *ngIf="!isMe">
         <div class="swipe-actions" *ngIf="!isAdmin">
-          <button class="btn-round small heart" title="Thả tim" (click)="dropHeart()">
+          <button class="btn-round small heart" title="Thả tim" (click)="dropHeart()" [disabled]="busy">
             <span class="material-icons-round">star</span>
           </button>
-          <button *ngIf="!matched" class="btn-round like" title="Thích" (click)="like()">
+          <button *ngIf="!matched" class="btn-round like" title="Thích" (click)="like()" [disabled]="busy">
             <span class="material-icons-round">favorite</span>
           </button>
           <button *ngIf="matched" class="btn-round like" title="Đã match, bấm để nhắn tin" [routerLink]="['/chat', id]">
             <span class="material-icons-round">chat_bubble</span>
           </button>
         </div>
-        <div class="sub-actions">
-          <button class="link-btn" (click)="report()"><span class="material-icons-round">flag</span>Báo cáo</button>
-          <button class="link-btn" (click)="block()"><span class="material-icons-round">block</span>Chặn</button>
+        <div class="sub-actions" *ngIf="!isAdmin">
+          <button class="link-btn" (click)="report()" [disabled]="busy"><span class="material-icons-round">flag</span>Báo cáo</button>
+          <button class="link-btn" (click)="block()" [disabled]="busy"><span class="material-icons-round">block</span>Chặn</button>
         </div>
       </ng-container>
     </div>

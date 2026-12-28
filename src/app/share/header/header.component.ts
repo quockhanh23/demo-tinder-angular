@@ -47,9 +47,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.unread.count = 0; // có thể còn số của người đăng nhập trước
     this.unread.refresh();
-    // Có tin mới, vừa nối lại WebSocket, hoặc chuyển trang (có thể vừa chặn / bỏ match) -> đếm lại
+    // Có tin mới, mình vừa đọc tin ở tab khác, vừa hết match với ai đó, vừa nối lại WebSocket, hoặc chuyển trang (có thể vừa chặn / bỏ match) -> đếm lại
     this.sub = merge(
       this.ws.messages$,
+      this.ws.unmatches$,
+      this.ws.seen$.pipe(filter(e => e.seenBy === this.auth.userId)),
       this.ws.reconnected$,
       this.router.events.pipe(filter(e => e instanceof NavigationEnd))
     ).subscribe(() => this.unread.refresh());

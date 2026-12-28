@@ -4,6 +4,7 @@ import {ToastrService} from "ngx-toastr";
 import {AuthService} from "./services/auth.service";
 import {WebSocketService} from "./services/web-socket.service";
 import {UserService} from "./services/user.service";
+import {MatchNoticeService} from "./services/match-notice.service";
 import {ChatMessage} from "./models/chat-message";
 
 @Component({
@@ -16,6 +17,7 @@ export class AppComponent implements OnInit {
   constructor(public auth: AuthService,
               private ws: WebSocketService,
               private userService: UserService,
+              private matchNotice: MatchNoticeService,
               private toastr: ToastrService,
               private router: Router) {
   }
@@ -27,11 +29,7 @@ export class AppComponent implements OnInit {
     }
 
     // Thông báo "It's a match!" ở bất kỳ trang nào, bấm vào để mở chat
-    this.ws.matches$.subscribe(event => {
-      const name = event.matchedUser.fullName || event.matchedUser.username;
-      this.toastr.success(`Bạn và ${name} đã thích nhau. Bấm để nhắn tin!`, "It's a match! 💘", {timeOut: 8000})
-        .onTap.subscribe(() => this.router.navigate(['/chat', event.matchedUser.id]));
-    });
+    this.ws.matches$.subscribe(event => this.matchNotice.show(event.matchedUser));
 
     // Có người thả tim cho mình, bấm vào để xem hồ sơ người đó
     this.ws.hearts$.subscribe(event => {

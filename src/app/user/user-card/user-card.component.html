@@ -1,6 +1,6 @@
 <div class="profile-card">
   <div class="photo-wrap">
-    <img [src]="user.avatar || defaultAvatar" alt="avatar">
+    <img appAvatarFallback [src]="user.avatar || defaultAvatar" alt="avatar">
     <div class="photo-overlay">
       <h3>{{ user.fullName || user.username }}<span class="age" *ngIf="age !== null">, {{ age }}</span></h3>
       <div *ngIf="user.address" class="meta">

@@ -23,6 +23,7 @@ export class ProfileComponent implements OnInit {
   districts: Location[] = [];
   wards: Location[] = [];
   pw = {oldPassword: '', newPassword: '', confirmPassword: ''};
+  changingPw = false; // đang gửi đổi mật khẩu, bấm đúp không gửi 2 lần
   uploading = false;
   loaded = false; // đã tải được hồ sơ
   failed = false;
@@ -137,6 +138,7 @@ export class ProfileComponent implements OnInit {
       next: u => {
         this.addressChanged = false;
         this.hasDob = !!u.dateOfBird;
+        this.form.fullName = u.fullName; // backend đã bỏ dấu cách thừa
         this.auth.updateUser(u);
         this.toastr.success('Đã lưu hồ sơ');
       },
@@ -203,12 +205,18 @@ export class ProfileComponent implements OnInit {
 
   // ===== Đổi mật khẩu
   changePassword() {
+    if (this.changingPw) return;
+    this.changingPw = true;
     this.userService.changePassword(this.pw).subscribe({
       next: () => {
+        this.changingPw = false;
         this.toastr.success('Đã đổi mật khẩu');
         this.pw = {oldPassword: '', newPassword: '', confirmPassword: ''};
       },
-      error: err => this.toastr.error(errorMsg(err))
+      error: err => {
+        this.changingPw = false;
+        this.toastr.error(errorMsg(err));
+      }
     });
   }
 }

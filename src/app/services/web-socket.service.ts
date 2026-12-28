@@ -20,13 +20,17 @@ export interface SeenEvent {
   seenBy: number;
 }
 
+export interface UnmatchEvent {
+  idUser: number; // người vừa bỏ match / chặn / bỏ chặn với mình (do mình hoặc người đó làm)
+}
+
 export interface HeartEvent {
   fromUser: User;
 }
 
 /**
  * 1 kết nối WebSocket cho cả app, nhận các sự kiện:
- * tin nhắn mới, thông báo match, "đã xem", được thả tim, lỗi gửi tin nhắn.
+ * tin nhắn mới, thông báo match / bỏ match, "đã xem", được thả tim, lỗi gửi tin nhắn.
  */
 @Injectable({
   providedIn: 'root'
@@ -38,6 +42,7 @@ export class WebSocketService {
 
   messages$ = new Subject<ChatMessage>();
   matches$ = new Subject<MatchEvent>();
+  unmatches$ = new Subject<UnmatchEvent>();
   seen$ = new Subject<SeenEvent>();
   hearts$ = new Subject<HeartEvent>();
   errors$ = new Subject<{ message: string }>();
@@ -61,6 +66,7 @@ export class WebSocketService {
     client.connect({Authorization: `Bearer ${this.auth.token}`}, () => {
       this.subscribe(client, `/user/${userId}/queue/messages`, this.messages$);
       this.subscribe(client, `/user/${userId}/queue/matches`, this.matches$);
+      this.subscribe(client, `/user/${userId}/queue/unmatches`, this.unmatches$);
       this.subscribe(client, `/user/${userId}/queue/seen`, this.seen$);
       this.subscribe(client, `/user/${userId}/queue/hearts`, this.hearts$);
       this.subscribe(client, `/user/${userId}/queue/errors`, this.errors$);

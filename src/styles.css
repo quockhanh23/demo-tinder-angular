@@ -75,13 +75,16 @@ textarea.form-control { resize: vertical; }
 .app-nav .links a:hover { background: #f4f4f7; color: var(--ink); }
 .app-nav .links a.active { background: var(--brand-soft); color: var(--brand); }
 .app-nav .user { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap; }
+/* Tên dài thì cắt "...", không đẩy menu ra ngoài */
+.app-nav .user-name { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
 .icon-btn { border: none; background: #f4f4f7; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); cursor: pointer; }
 .icon-btn:hover { background: var(--brand-soft); color: var(--brand); }
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .app-nav { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
   .app-nav .links { order: 3; width: 100%; }
 }
 @media (max-width: 600px) {
+  .app-nav .user-name { max-width: 90px; }
   .app-nav .links { justify-content: space-between; }
   .app-nav .links .label { display: none; }
   .app-nav .links a { padding: 8px 12px; }
@@ -137,7 +140,7 @@ textarea.form-control { resize: vertical; }
 .photo-wrap { position: relative; aspect-ratio: 4 / 5; background: #f1e6ea; }
 .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .photo-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 20px 18px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); }
-.photo-overlay h3 { color: #fff; margin: 0; font-size: 26px; }
+.photo-overlay h3 { overflow-wrap: anywhere; color: #fff; margin: 0; font-size: 26px; }
 .photo-overlay h3 .age { font-weight: 400; }
 .photo-overlay .meta { display: flex; align-items: center; gap: 4px; opacity: .9; font-size: 14px; margin-top: 4px; }
 .photo-overlay .material-icons-round { font-size: 16px; }

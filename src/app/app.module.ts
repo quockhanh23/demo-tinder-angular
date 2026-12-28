@@ -21,6 +21,7 @@ import {SettingComponent} from "./user/setting/setting.component";
 import {MatchesComponent} from "./user/matches/matches.component";
 import {BlockedComponent} from "./user/blocked/blocked.component";
 import {AdminComponent} from "./admin/admin.component";
+import {AvatarFallbackDirective} from "./share/avatar-fallback.directive";
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import {AdminComponent} from "./admin/admin.component";
     MatchesComponent,
     BlockedComponent,
     AdminComponent,
+    AvatarFallbackDirective,
   ],
   imports: [
     BrowserModule,
