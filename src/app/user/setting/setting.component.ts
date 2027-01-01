@@ -5,6 +5,7 @@ import {AuthService} from "../../services/auth.service";
 import {Setting} from "../../models/setting";
 import {EDUCATIONS, errorMsg, GENDERS, HABITS} from "../../common/utils";
 
+const MIN_AGE = 18;  // khớp giới hạn của backend
 const MAX_AGE = 120; // khớp giới hạn của backend
 
 // Tiêu chí lọc người ở trang Khám phá
@@ -62,9 +63,14 @@ export class SettingComponent implements OnInit {
   }
 
   save() {
-    const start = Number(this.setting.startAge) || 0;
+    // Để trống ô "Từ" = lấy mức tối thiểu 18
+    const start = Number(this.setting.startAge) || MIN_AGE;
     const end = Number(this.setting.endAge) || 0;
-    if (start < 0 || end < 0 || (end > 0 && start > end)) {
+    if (start < MIN_AGE) {
+      this.toastr.warning('Tuổi bắt đầu tối thiểu là ' + MIN_AGE);
+      return;
+    }
+    if (end < 0 || (end > 0 && start > end)) {
       this.toastr.warning('Khoảng tuổi không hợp lệ');
       return;
     }

@@ -14,7 +14,7 @@
       <app-user-card [user]="user"></app-user-card>
       <ng-container *ngIf="!isMe">
         <div class="swipe-actions" *ngIf="!isAdmin">
-          <button class="btn-round small heart" title="Thả tim" (click)="dropHeart()" [disabled]="busy">
+          <button *ngIf="!matched" class="btn-round small heart" title="Thả tim" (click)="dropHeart()" [disabled]="busy">
             <span class="material-icons-round">star</span>
           </button>
           <button *ngIf="!matched" class="btn-round like" title="Thích" (click)="like()" [disabled]="busy">

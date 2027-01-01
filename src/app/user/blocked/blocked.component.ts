@@ -15,6 +15,7 @@ export class BlockedComponent implements OnInit {
   defaultAvatar = DEFAULT_AVATAR;
   loaded = false; // đã tải được ít nhất 1 lần
   failed = false;
+  busy = false; // đang bỏ chặn: bấm 2 lần không gửi 2 request
 
   constructor(private matchesService: MatchesService,
               private toastr: ToastrService) {
@@ -39,12 +40,18 @@ export class BlockedComponent implements OnInit {
   }
 
   unblock(user: User) {
+    if (this.busy) return;
+    this.busy = true;
     this.matchesService.unblock(Number(user.id)).subscribe({
       next: () => {
+        this.busy = false;
         this.toastr.success('Đã bỏ chặn');
         this.load();
       },
-      error: err => this.toastr.error(errorMsg(err))
+      error: err => {
+        this.busy = false;
+        this.toastr.error(errorMsg(err));
+      }
     });
   }
 }

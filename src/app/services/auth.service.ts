@@ -7,9 +7,18 @@ import {User} from "../models/user";
 })
 export class AuthService {
 
+  // Template gọi user / userId rất nhiều lần mỗi lượt vẽ lại -> chỉ parse JSON khi chuỗi trong localStorage đổi
+  // (vẫn đọc localStorage mỗi lần để thấy thay đổi từ tab khác)
+  private cachedJson: string | null = null;
+  private cachedUser: User | null = null;
+
   get user(): User | null {
     const json = localStorage.getItem('user');
-    return json ? JSON.parse(json) : null;
+    if (json !== this.cachedJson) {
+      this.cachedJson = json;
+      this.cachedUser = json ? JSON.parse(json) : null;
+    }
+    return this.cachedUser;
   }
 
   get userId(): number {

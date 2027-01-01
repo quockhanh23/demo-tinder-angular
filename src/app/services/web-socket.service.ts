@@ -45,7 +45,8 @@ export class WebSocketService {
   unmatches$ = new Subject<UnmatchEvent>();
   seen$ = new Subject<SeenEvent>();
   hearts$ = new Subject<HeartEvent>();
-  errors$ = new Subject<{ message: string }>();
+  // idConversation / content: tin bị từ chối (null nếu backend không đọc được tin)
+  errors$ = new Subject<{ message: string, idConversation?: number | null, content?: string | null }>();
   reconnected$ = new Subject<void>(); // vừa nối lại sau khi mất kết nối -> cần tải bù dữ liệu
 
   constructor(private zone: NgZone, private auth: AuthService, private http: HttpClient) {

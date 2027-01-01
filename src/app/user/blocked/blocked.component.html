@@ -19,7 +19,7 @@
         <div class="name">{{ u.fullName || u.username }}</div>
       </div>
       <div class="tile-actions">
-        <button class="btn btn-sm btn-ghost" (click)="unblock(u)">
+        <button class="btn btn-sm btn-ghost" [disabled]="busy" (click)="unblock(u)">
           <span class="material-icons-round">lock_open</span>Bỏ chặn
         </button>
       </div>

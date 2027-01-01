@@ -1,6 +1,6 @@
 import {Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {ActivatedRoute, Router} from "@angular/router";
-import {interval, Subscription} from "rxjs";
+import {ActivatedRoute, NavigationEnd, Router} from "@angular/router";
+import {filter, interval, startWith, Subscription} from "rxjs";
 import {WebSocketService} from "../../services/web-socket.service";
 import {ConversationService} from "../../services/conversation.service";
 import {UserService} from "../../services/user.service";
@@ -85,8 +85,9 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.loadItems();
 
     this.subs.push(
-      this.route.paramMap.subscribe(params => {
-        this.selectedUserId = Number(params.get('id'));
+      // id nằm ở route con (/chat/:id) -> đọc lại mỗi khi điều hướng xong
+      this.router.events.pipe(filter(e => e instanceof NavigationEnd), startWith(null)).subscribe(() => {
+        this.selectedUserId = Number(this.route.firstChild?.snapshot.paramMap.get('id') ?? 0);
         this.openSelected();
       }),
       this.outbox.draft$.subscribe(() => this.restoreDraft()), // tin gửi thất bại -> trả về ô nhập
@@ -142,6 +143,17 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   // Mở cuộc trò chuyện của người trên URL
   private openSelected() {
+    if (!this.selectedUserId) {
+      // Về /chat: đóng khung chat đang mở (component được giữ lại nên phải tự dọn)
+      this.current = undefined;
+      this.unavailable = false;
+      this.loadVersion++; // bỏ các trang đang tải dở
+      this.messages = [];
+      this.loadingMessages = false;
+      this.messagesFailed = false;
+      this.online = false;
+      return;
+    }
     const item = this.items.find(i => i.user.id === this.selectedUserId);
     this.unavailable = this.loaded && this.selectedUserId !== 0 && !item;
     if (this.unavailable) this.current = undefined;
@@ -170,10 +182,10 @@ export class ChatComponent implements OnInit, OnDestroy {
     if (!item) return;
     this.userService.isOnline(Number(item.user.id)).subscribe({
       next: rs => {
-        if (item === this.current) this.online = rs.online;
+        if (item.idConversation === this.current?.idConversation) this.online = rs.online;
       },
       error: () => {
-        if (item === this.current) this.online = false; // không hỏi được thì coi như ngoại tuyến, lần sau hỏi lại
+        if (item.idConversation === this.current?.idConversation) this.online = false; // không hỏi được thì coi như ngoại tuyến, lần sau hỏi lại
       }
     });
   }
@@ -242,11 +254,17 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   loadOlder() {
+    if (this.loadingMessages) return; // đang tải lại các tin mới nhất, trang cũ tải lúc này sẽ bị bỏ
     this.loadPage(this.page + 1);
   }
 
   send() {
     if (!this.content.trim() || !this.current) return;
+    // Chưa tải xong lịch sử thì chưa biết id tin mới nhất -> outbox không phân biệt được tin bị mất khi rớt mạng
+    if (this.loadingMessages) {
+      this.toastr.info('Đang tải tin nhắn, vui lòng đợi một chút');
+      return;
+    }
     // Backend lưu rồi gửi lại cho cả 2 người qua WebSocket -> không cần tự thêm vào danh sách
     const message: ChatMessage = {
       idConversation: this.current.idConversation,
@@ -298,7 +316,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   // Quay lại tab chat -> lúc này mới đánh dấu đã xem các tin đến khi tab đang ẩn
   @HostListener('document:visibilitychange')
   onVisibilityChange() {
-    this.markSeen();
+    if (this.current?.unread) this.markSeen();
   }
 
   private markSeen() {

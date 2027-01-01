@@ -32,7 +32,7 @@ export class OutboxService {
               private router: Router,
               private toastr: ToastrService) {
     this.ws.messages$.subscribe(msg => this.onMessage(msg));
-    this.ws.errors$.subscribe(() => this.onRejected());
+    this.ws.errors$.subscribe(event => this.onRejected(event));
     this.ws.reconnected$.subscribe(() => this.checkLost());
   }
 
@@ -60,11 +60,18 @@ export class OutboxService {
       .forEach(p => p.afterId = Math.max(p.afterId, Number(msg.id)));
   }
 
-  // Backend từ chối (lý do hiện ở AppComponent). Backend xử lý lần lượt nên tin bị từ chối là tin chờ lâu nhất.
-  private onRejected() {
+  // Backend từ chối 1 tin. Mọi tab của mình đều nhận lỗi này -> chỉ tab đang chờ đúng tin đó xử lý và báo lỗi.
+  private onRejected(event: { message: string, idConversation?: number | null, content?: string | null }) {
     this.dropOtherUsers();
-    const failed = this.pending.shift();
-    if (!failed) return;
+    if (event.idConversation == null) {
+      // Backend không đọc được tin (vd: dữ liệu hỏng) nên không biết tin nào: chỉ báo lỗi
+      this.toastr.error(event.message);
+      return;
+    }
+    const i = this.pending.findIndex(p => p.idConversation === event.idConversation && p.content === event.content);
+    if (i < 0) return; // tin của tab khác
+    const [failed] = this.pending.splice(i, 1);
+    this.toastr.error(event.message);
     this.addDraft(failed);
     this.draft$.next();
   }

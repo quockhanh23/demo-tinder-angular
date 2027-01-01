@@ -59,9 +59,10 @@ export function age(dateOfBird?: string): number | null {
   if (!dateOfBird) return null;
   const dob = new Date(dateOfBird);
   const today = new Date();
-  let years = today.getFullYear() - dob.getFullYear();
-  const notYetBirthday = today.getMonth() < dob.getMonth()
-    || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate());
+  // Backend lưu ngày sinh lúc 00:00 UTC -> đọc theo UTC để không lệch 1 ngày ở múi giờ âm
+  let years = today.getFullYear() - dob.getUTCFullYear();
+  const notYetBirthday = today.getMonth() < dob.getUTCMonth()
+    || (today.getMonth() === dob.getUTCMonth() && today.getDate() < dob.getUTCDate());
   if (notYetBirthday) years--;
   return years;
 }
@@ -77,5 +78,8 @@ export function errorMsg(err: any): string {
       body = null;
     }
   }
-  return body?.message || 'Có lỗi xảy ra, vui lòng thử lại';
+  // Lỗi validate từng field (@Valid): ghép chi tiết vào sau câu chung
+  const fields = body?.fieldError ? Object.values(body.fieldError).join(', ') : '';
+  const message = body?.message || 'Có lỗi xảy ra, vui lòng thử lại';
+  return fields ? `${message}: ${fields}` : message;
 }

@@ -29,7 +29,8 @@ export class AuthInterceptor implements HttpInterceptor {
     return next.handle(req).pipe(
       catchError((err: HttpErrorResponse) => {
         // So token: bỏ qua 401 trả về muộn của phiên cũ khi đã đăng xuất / đăng nhập lại
-        if (err.status === 401 && token === this.auth.token) {
+        // Bỏ qua request đăng xuất: header tự dọn phiên, không cần báo lỗi "phiên hết hạn"
+        if (err.status === 401 && token === this.auth.token && !req.url.endsWith('/users/logout')) {
           this.ws.disconnect();
           this.auth.logout();
           if (token) this.toastr.error(errorMsg(err)); // vd: "Tài khoản đã bị khoá"

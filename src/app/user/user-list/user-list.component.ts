@@ -8,6 +8,15 @@ import {AuthService} from "../../services/auth.service";
 import {User} from "../../models/user";
 import {errorMsg} from "../../common/utils";
 
+// Các lỗi backend trả về khi người ĐANG HIỆN trên thẻ không còn thao tác được (MatchesServiceImpl)
+const TARGET_ERRORS = [
+  'Người dùng này hiện không hoạt động',
+  'Không thể thao tác với người đã block / bị block',
+  'Không thể thao tác với tài khoản này',
+  'User không tồn tại',
+  'Hai bạn đang match, hãy bỏ match trước', // đã match ở tab khác
+];
+
 // Bấm đúp ở trang trước (vd: Thích ở trang chi tiết) thì lần bấm thứ 2 có thể rơi trúng nút ở trang này
 const OPEN_LOCK_MS = 500;
 
@@ -158,6 +167,12 @@ export class UserListComponent implements OnInit, OnDestroy {
       error: err => {
         this.busy = false;
         this.toastr.error(errorMsg(err));
+        // Server từ chối vì người này (vừa bị khoá, tạm ẩn, đã chặn mình...) -> bỏ qua thẻ này, không kẹt lại.
+        // Lỗi do chính tài khoản mình (đang tạm ẩn...) thì giữ thẻ lại.
+        if (err?.status === 400 && TARGET_ERRORS.includes(errorMsg(err))) {
+          this.users.shift();
+          if (this.users.length === 0) this.load();
+        }
       }
     });
   }

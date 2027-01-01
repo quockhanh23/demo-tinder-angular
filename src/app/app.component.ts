@@ -40,8 +40,7 @@ export class AppComponent implements OnInit {
 
     this.ws.messages$.subscribe(msg => this.notifyMessage(msg));
 
-    // Gửi tin nhắn thất bại (bị chặn, đã bỏ match...): backend báo lý do qua WebSocket
-    this.ws.errors$.subscribe(event => this.toastr.error(event.message));
+    // Gửi tin nhắn thất bại (bị chặn, đã bỏ match...): OutboxService báo lỗi ở đúng tab đã gửi tin
   }
 
   // Tab khác của trình duyệt vừa đăng xuất / đăng nhập (sự kiện này không bắn ở chính tab gây ra thay đổi)

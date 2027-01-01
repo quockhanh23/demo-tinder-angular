@@ -19,8 +19,12 @@ const routes: Routes = [
   {path: 'setting', component: SettingComponent, canActivate: [UserGuard]},
   {path: 'matches', component: MatchesComponent, canActivate: [UserGuard]},
   {path: 'blocked', component: BlockedComponent, canActivate: [UserGuard]},
-  {path: 'chat', component: ChatComponent, canActivate: [UserGuard]},
-  {path: 'chat/:id', component: ChatComponent, canActivate: [UserGuard]},
+  // 1 route cha + route con không có component: đi từ /chat sang /chat/5 (và ngược lại) vẫn giữ nguyên ChatComponent,
+  // không phải tải lại danh sách / mất ô tìm kiếm
+  {
+    path: 'chat', component: ChatComponent, canActivate: [UserGuard],
+    children: [{path: '', children: []}, {path: ':id', children: []}]
+  },
   {path: 'admin', component: AdminComponent, canActivate: [AdminGuard]},
   {path: '**', redirectTo: ''}
 ];
